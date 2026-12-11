@@ -64,9 +64,15 @@ button { cursor: pointer; }
 .game-tools button { color: #fff; background: #217346; border-color: #217346; }
 .game-tools #flag-mode { color: #333; background: #f8f8f8; border-color: #c8c8c8; }
 .game-tools #flag-mode[aria-pressed="true"] { color: #fff; background: #8a5a18; border-color: #8a5a18; }
-.mark-type-control { display: flex; align-items: center; gap: 5px; color: #444; font-size: 11px; }
-.mark-type-control[hidden] { display: none; }
-.mark-type-control select { height: 31px; max-width: 130px; padding: 0 5px; border: 1px solid #c8c8c8; background: #fff; color: #333; font: inherit; }
+.mark-menu { position: fixed; z-index: 20; width: min(220px, calc(100vw - 16px)); padding: 8px; border: 1px solid #aeb8b0; background: #fff; box-shadow: 0 3px 12px #0003; }
+.mark-menu[hidden] { display: none; }
+.mark-menu-title { margin: 0 0 6px; color: #555; font-size: 11px; }
+.mark-menu-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.mark-menu-options button { min-height: 30px; padding: 3px; border: 1px solid #d0d5d1; background: #f7f8f7; color: #333; font: inherit; font-size: 11px; }
+.mark-menu-options button[data-mark="tagosaku"] { color: #a4262c; }
+.mark-menu-options button[data-mark="safe"] { color: #185c37; }
+.mark-menu-options button[data-mark="clear"] { color: #666; }
+.mark-menu-options button:focus-visible { outline: 2px solid #107c41; outline-offset: 1px; }
 
 .formula-row { height: 31px; display: flex; align-items: center; border-bottom: 1px solid #d8d8d8; }
 .name-box { width: 81px; height: 100%; display: grid; place-items: center; border-right: 1px solid #d8d8d8; }
@@ -89,8 +95,9 @@ main { min-height: calc(100vh - 250px); }
 .board th, .board td { width: auto; min-width: 0; height: 42px; padding: 0; text-align: center; border: 1px solid #d8d8d8; }
 .board thead th, .board tbody th { color: #686868; background: #f3f3f3; font-size: 11px; font-weight: 400; }
 .board .corner, .board tbody th { width: 28px; min-width: 28px; }
-.board button { width: 100%; min-height: 0; height: 100%; padding: 1px; border: 0; color: #4a4a4a; background: #f5f6f7; font-size: 15px; }
+.board button { width: 100%; min-height: 0; height: 100%; padding: 1px; border: 0; color: #4a4a4a; background: #e3ebe6; font-size: 15px; }
 .board button:hover { background: #e6f1e9; }
+.board button:not(.revealed):hover { background: #d3e1d7; }
 .board button:focus-visible { outline: 2px solid #107c41; outline-offset: -2px; }
 .board .revealed { background: #fff; }
 .board .revealed.empty { background: #fafafa; }
@@ -108,6 +115,10 @@ main { min-height: calc(100vh - 250px); }
 .board .pending-experience { font-size: 9px; line-height: 1; white-space: normal; overflow-wrap: anywhere; }
 .board .number { color: #444; font-variant-numeric: tabular-nums; }
 .hint { margin: 7px 2px 0; color: #717171; font-size: 11px; }
+.guide-details { margin-top: 14px; }
+.guide-details > summary { padding: 8px 10px; border: 1px solid #d8d8d8; background: #f3f5f3; color: #333; cursor: pointer; font-weight: 500; }
+.guide-details[open] > summary { border-bottom-color: #e3e3e3; }
+.guide-content { padding: 8px 10px; border: 1px solid #d8d8d8; border-top: 0; }
 .guide-view h1, .guide-view h2 { margin: 5px 0 8px; color: #333; font-size: 16px; font-weight: 600; }
 .guide-view h2 { margin-top: 20px; }
 .guide-table { width: min(100%, 920px); border-collapse: collapse; table-layout: fixed; }
@@ -140,9 +151,7 @@ main { min-height: calc(100vh - 250px); }
   .status-row > span:first-child { flex-basis: 100%; min-width: 0; }
   .hero-row { gap: 6px 12px; }
   #battle-log { flex-basis: 100%; margin-left: 0; }
-  .game-tools { gap: 5px; flex-wrap: wrap; }
-  .mark-type-control { gap: 3px; font-size: 10px; }
-  .mark-type-control select { max-width: 106px; height: 28px; padding: 0 3px; }
+  .game-tools { gap: 5px; }
   #game-view > .hint { display: none; }
   #game-view .sheet-scroll { overflow: hidden; }
   .board { width: 100%; min-width: 0; }

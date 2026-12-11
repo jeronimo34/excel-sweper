@@ -28,6 +28,7 @@
     { maxHp: 7, experience: 9 },
     { maxHp: 7, experience: 10 },
   ];
+  const level15ExperienceRequired = 34;
   const boardElement = document.querySelector("#board");
   const statusElement = document.querySelector("#status");
   const timerElement = document.querySelector("#timer");
@@ -35,17 +36,14 @@
   const bestElement = document.querySelector("#best-time");
   const nameBox = document.querySelector("#name-box");
   const formulaBox = document.querySelector("#formula-box");
-  const gameView = document.querySelector("#game-view");
-  const guideView = document.querySelector("#guide-view");
-  const gameSheetButton = document.querySelector("#game-sheet");
-  const guideSheetButton = document.querySelector("#guide-sheet");
   const heroButton = document.querySelector("#hero-levelup");
   const healthElement = document.querySelector("#health");
   const experienceElement = document.querySelector("#experience");
   const battleLogElement = document.querySelector("#battle-log");
   const flagModeButton = document.querySelector("#flag-mode");
-  const markTypeControl = document.querySelector("#mark-type-control");
-  const markTypeSelect = document.querySelector("#mark-type");
+  const markMenuElement = document.querySelector("#mark-menu");
+  const markMenuTitleElement = document.querySelector("#mark-menu-title");
+  const markMenuOptionsElement = document.querySelector("#mark-menu-options");
 
   let cells;
   let player;
@@ -54,6 +52,8 @@
   let flagMode = false;
   let seconds = 0;
   let timerId;
+  let selectedMark = "tagosaku";
+  let markMenuCell = null;
 
   const indexOf = (row, column) => row * columns + column;
   const neighbors = (row, column) => {
@@ -94,7 +94,66 @@
     return `敵レベル (${Number(mark.slice("enemy-".length))})`;
   }
 
+  function createMarkMenu() {
+    const options = [
+      ["tagosaku", "田吾作"],
+      ...Array.from({ length: 11 }, (_, index) => {
+        const level = index + 1;
+        return [`enemy-${level}`, `敵(${level})`];
+      }),
+      ["safe", "確認済"],
+      ["clear", "解除"],
+    ];
+    for (const [mark, label] of options) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.mark = mark;
+      button.textContent = label;
+      button.setAttribute("aria-label", mark === "clear" ? "マーク解除" : markerLabel(mark));
+      button.addEventListener("click", () => {
+        if (!markMenuCell) return;
+        toggleFlag(markMenuCell, mark);
+        closeMarkMenu(true);
+      });
+      markMenuOptionsElement.append(button);
+    }
+  }
+
+  function openMarkMenu(cell, button) {
+    if (finished || cell.revealed || cell.boss || cell.item === "orb") {
+      closeMarkMenu();
+      return;
+    }
+    markMenuCell = cell;
+    const row = Math.floor(cell.id / columns);
+    const column = cell.id % columns;
+    markMenuTitleElement.textContent = `${columnName(column)}${row + 1} の分類`;
+    markMenuElement.style.left = "8px";
+    markMenuElement.style.top = "8px";
+    markMenuElement.hidden = false;
+    const menuRect = markMenuElement.getBoundingClientRect();
+    const cellRect = button.getBoundingClientRect();
+    const left = Math.min(Math.max(8, cellRect.left), innerWidth - menuRect.width - 8);
+    const below = cellRect.bottom + 4;
+    const top = below + menuRect.height <= innerHeight - 8
+      ? below
+      : Math.max(8, cellRect.top - menuRect.height - 4);
+    markMenuElement.style.left = `${left}px`;
+    markMenuElement.style.top = `${top}px`;
+    markMenuOptionsElement.querySelector("button")?.focus();
+  }
+
+  function closeMarkMenu(restoreFocus = false) {
+    const cellId = markMenuCell?.id;
+    markMenuElement.hidden = true;
+    markMenuCell = null;
+    if (restoreFocus && cellId !== undefined) {
+      boardElement.querySelector(`button[data-cell="${cellId}"]`)?.focus();
+    }
+  }
+
   function experienceRequired() {
+    if (player.level === 15) return level15ExperienceRequired;
     return earlyLevels[player.level - 1]?.experience ?? player.level + 5;
   }
 
@@ -164,8 +223,8 @@
     flagMode = false;
     flagModeButton.setAttribute("aria-pressed", "false");
     flagModeButton.textContent = "マーク: OFF";
-    markTypeControl.hidden = true;
-    markTypeSelect.value = "tagosaku";
+    selectedMark = "tagosaku";
+    closeMarkMenu();
     seconds = 0;
     clearInterval(timerId);
     updateTimer();
@@ -309,12 +368,17 @@
           button.title = `${markerLabel(cell.mark)} マーク`;
         }
         button.addEventListener("click", (event) => {
-          if (event.shiftKey || flagMode) toggleFlag(cell);
-          else reveal(cell);
+          if (event.shiftKey) {
+            closeMarkMenu();
+            toggleFlag(cell, selectedMark);
+          } else if (flagMode) {
+            openMarkMenu(cell, button);
+          } else reveal(cell);
         });
         button.addEventListener("contextmenu", (event) => {
           event.preventDefault();
-          toggleFlag(cell);
+          closeMarkMenu();
+          toggleFlag(cell, selectedMark);
         });
         td.append(button);
         tr.append(td);
@@ -492,6 +556,7 @@
       statusElement.textContent = "照会を実施。周囲のマスを確認します。";
       formulaBox.textContent = "照会を実施";
       revealOrbArea(cell);
+      cell.item = null;
     } else if (!fromOrb && cell.clue === 0) {
       floodReveal(cell);
     }
@@ -526,6 +591,7 @@
     else if (cell.item === "heart" && !cell.itemCollected) {
       player.hp = player.maxHp;
       cell.itemCollected = true;
+      cell.item = null;
       updatePlayer();
       statusElement.textContent = "補充を使用。稼働が全回復しました。";
       battleLogElement.textContent = "補充。稼働全回復。";
@@ -571,11 +637,13 @@
     renderBoard();
   }
 
-  function toggleFlag(cell) {
+  function toggleFlag(cell, mark) {
     if (finished || cell.revealed || cell.boss || cell.item === "orb") return;
-    const selectedMark = markTypeSelect.value;
-    if (selectedMark === "clear") cell.mark = null;
-    else cell.mark = cell.mark === selectedMark ? null : selectedMark;
+    if (mark === "clear") cell.mark = null;
+    else {
+      selectedMark = mark;
+      cell.mark = cell.mark === mark ? null : mark;
+    }
     updateMarkCount();
     setSelectedCell(cell);
     formulaBox.textContent = cell.mark ? `${markerLabel(cell.mark)}をマーク` : "マークを解除";
@@ -587,21 +655,27 @@
     flagMode = !flagMode;
     flagModeButton.setAttribute("aria-pressed", String(flagMode));
     flagModeButton.textContent = `マーク: ${flagMode ? "ON" : "OFF"}`;
-    markTypeControl.hidden = !flagMode;
+    if (!flagMode) closeMarkMenu();
   }
 
-  function showView(view) {
-    gameView.hidden = view !== "game";
-    guideView.hidden = view !== "guide";
-    gameSheetButton.classList.toggle("active", view === "game");
-    guideSheetButton.classList.toggle("active", view === "guide");
-    updatePlayer();
-  }
+  markMenuElement.addEventListener("click", (event) => {
+    event.stopPropagation();
+  });
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (
+      !markMenuElement.hidden
+      && !markMenuElement.contains(target)
+      && !(target instanceof Element && target.closest("#board button[data-cell]"))
+    ) closeMarkMenu();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeMarkMenu(true);
+  });
 
   document.querySelector("#new-game").addEventListener("click", makeBoard);
   heroButton.addEventListener("click", levelUp);
   flagModeButton.addEventListener("click", toggleFlagMode);
-  gameSheetButton.addEventListener("click", () => showView("game"));
-  guideSheetButton.addEventListener("click", () => showView("guide"));
+  createMarkMenu();
   makeBoard();
 })();
