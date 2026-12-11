@@ -1,9 +1,16 @@
 (() => {
   const presets = {
-    small: { size: 9, mines: 10 },
-    medium: { size: 12, mines: 22 },
-    large: { size: 15, mines: 38 },
+    small: { size: 9, mines: 10, enemies: 6, herbs: 2, maxEnemyLevel: 2 },
+    medium: { size: 12, mines: 22, enemies: 12, herbs: 3, maxEnemyLevel: 3 },
+    large: { size: 15, mines: 38, enemies: 20, herbs: 4, maxEnemyLevel: 4 },
   };
+  const enemyTypes = [
+    { name: "スライム", level: 1 },
+    { name: "コウモリ", level: 1 },
+    { name: "ゴブリン", level: 2 },
+    { name: "オーク", level: 3 },
+    { name: "ワイバーン", level: 4 },
+  ];
   const boardElement = document.querySelector("#board");
   const statusElement = document.querySelector("#status");
   const timerElement = document.querySelector("#timer");
@@ -16,13 +23,20 @@
   const workView = document.querySelector("#work-view");
   const disguiseButton = document.querySelector("#disguise-button");
   const sheetName = document.querySelector("#sheet-name");
+  const heroNameElement = document.querySelector("#hero-name");
+  const healthElement = document.querySelector("#health");
+  const experienceElement = document.querySelector("#experience");
+  const battleLogElement = document.querySelector("#battle-log");
+  const flagModeButton = document.querySelector("#flag-mode");
 
   let size;
   let mineCount;
   let cells;
+  let player;
   let started;
   let finished;
   let masked = false;
+  let flagMode = false;
   let seconds = 0;
   let timerId;
 
@@ -51,17 +65,24 @@
 
   function getBestTime() {
     try {
-      const saved = Number(localStorage.getItem(`excel-sweeper-best-${levelSelect.value}`));
-      return Number.isFinite(saved) && saved > 0 ? saved : null;
+      const value = localStorage.getItem(`dragon-sweeper-best-${levelSelect.value}`);
+      const saved = Number(value);
+      return value !== null && Number.isFinite(saved) && saved >= 0 ? saved : null;
     } catch (error) {
-      console.warn("ベストタイムを読み込めませんでした。", error);
+      console.warn("最短記録を読み込めませんでした。", error);
       return null;
     }
   }
 
   function updateBestTime() {
     const best = getBestTime();
-    bestElement.textContent = best ? formatTime(best) : "--:--";
+    bestElement.textContent = best === null ? "--:--" : formatTime(best);
+  }
+
+  function updatePlayer() {
+    heroNameElement.textContent = `探索者 (${player.level})`;
+    healthElement.textContent = `${player.hp}/${player.maxHp}`;
+    experienceElement.textContent = `${player.experience}/${player.nextExperience}`;
   }
 
   function makeBoard() {
@@ -75,32 +96,70 @@
       revealed: false,
       flagged: false,
       exit: false,
+      enemy: null,
+      herb: false,
     }));
+    player = {
+      level: 1,
+      hp: 18,
+      maxHp: 18,
+      attack: 3,
+      experience: 0,
+      nextExperience: 3,
+    };
     started = false;
     finished = false;
+    flagMode = false;
+    flagModeButton.setAttribute("aria-pressed", "false");
+    flagModeButton.textContent = "旗モード: OFF";
     seconds = 0;
     clearInterval(timerId);
     updateTimer();
+    updatePlayer();
     flagsElement.textContent = String(mineCount).padStart(2, "0");
-    statusElement.textContent = "出口を探そう。数字は隣接する罠の数です。";
+    statusElement.textContent = "ドラゴンの討伐が目標です。数値は周囲8マスの罠の数です。";
+    battleLogElement.textContent = "戦闘記録: 未発生";
     nameBox.textContent = "A1";
-    formulaBox.textContent = "探索するセルを選択してください";
+    formulaBox.textContent = "セルを選択してください";
     updateBestTime();
     renderBoard();
   }
 
-  function placeMines(firstCell) {
-    const safeCells = new Set([firstCell.id, ...neighbors(
-      Math.floor(firstCell.id / size), firstCell.id % size,
-    ).map((cell) => cell.id)]);
-    const possible = cells.filter((cell) => !safeCells.has(cell.id));
-    for (let i = possible.length - 1; i > 0; i -= 1) {
+  function shuffle(items) {
+    for (let i = items.length - 1; i > 0; i -= 1) {
       const j = Math.floor(Math.random() * (i + 1));
-      [possible[i], possible[j]] = [possible[j], possible[i]];
+      [items[i], items[j]] = [items[j], items[i]];
     }
+    return items;
+  }
+
+  function placeMines(firstCell) {
+    const firstRow = Math.floor(firstCell.id / size);
+    const firstColumn = firstCell.id % size;
+    const safeStart = new Set([
+      firstCell.id,
+      ...neighbors(firstRow, firstColumn).map((cell) => cell.id),
+    ]);
+    const possible = shuffle(cells.filter((cell) => !safeStart.has(cell.id)));
     for (const cell of possible.slice(0, mineCount)) cell.mine = true;
-    const safe = cells.filter((cell) => !cell.mine);
-    safe[Math.floor(Math.random() * safe.length)].exit = true;
+
+    const safeCells = cells.filter((cell) => !cell.mine);
+    const exitCandidates = safeCells.filter((cell) => !safeStart.has(cell.id));
+    const exit = exitCandidates[Math.floor(Math.random() * exitCandidates.length)];
+    exit.exit = true;
+    const available = shuffle(safeCells.filter(
+      (cell) => !cell.exit && !safeStart.has(cell.id),
+    ));
+    const preset = presets[levelSelect.value];
+    const availableTypes = enemyTypes.filter((enemy) => enemy.level <= preset.maxEnemyLevel);
+    for (let i = 0; i < preset.enemies; i += 1) {
+      const cell = available[i];
+      const enemy = availableTypes[Math.floor(Math.random() * availableTypes.length)];
+      cell.enemy = { ...enemy, defeated: false };
+    }
+    const herbCells = available.slice(preset.enemies, preset.enemies + preset.herbs);
+    for (const cell of herbCells) cell.herb = true;
+
     for (const cell of cells) {
       const row = Math.floor(cell.id / size);
       const column = cell.id % size;
@@ -151,11 +210,18 @@
         if (cell.revealed) {
           button.classList.add("revealed");
           if (cell.mine) {
-            button.classList.add("mine");
-            button.textContent = "×";
+            button.classList.add("trap");
+            button.textContent = "罠";
           } else if (cell.exit) {
-            button.classList.add("exit");
-            button.textContent = "出口";
+            button.classList.add("boss");
+            button.textContent = `ドラゴン\n(${cell.bossLevel})`;
+          } else if (cell.enemy) {
+            button.classList.add("enemy");
+            if (cell.enemy.defeated) button.classList.add("defeated");
+            button.textContent = `${cell.enemy.name}\n(${cell.enemy.level})`;
+          } else if (cell.herb) {
+            button.classList.add("herb");
+            button.textContent = "薬草";
           } else if (cell.adjacent) {
             button.classList.add(`number-${cell.adjacent}`);
             button.textContent = String(cell.adjacent);
@@ -165,10 +231,11 @@
         } else if (cell.flagged) {
           button.classList.add("flagged");
           button.textContent = "⚑";
-        } else {
-          button.textContent = "";
         }
-        button.addEventListener("click", () => reveal(cell));
+        button.addEventListener("click", () => {
+          if (flagMode) toggleFlag(cell);
+          else reveal(cell);
+        });
         button.addEventListener("contextmenu", (event) => {
           event.preventDefault();
           toggleFlag(cell);
@@ -186,46 +253,161 @@
     if (cell.flagged) return `${position}: 旗`;
     if (!cell.revealed) return `${position}: 未探索`;
     if (cell.mine) return `${position}: 罠`;
-    if (cell.exit) return `${position}: 出口`;
-    return `${position}: ${cell.adjacent ? `隣接する罠 ${cell.adjacent} 個` : "安全"}`;
+    if (cell.exit) return `${position}: ドラゴン (${cell.bossLevel})`;
+    if (cell.enemy) {
+      return `${position}: ${cell.enemy.name} (${cell.enemy.level})${cell.enemy.defeated ? " 討伐済み" : ""}`;
+    }
+    if (cell.herb) return `${position}: 薬草`;
+    return `${position}: ${cell.adjacent ? `周囲の罠 ${cell.adjacent} 個` : "安全"}`;
+  }
+
+  function setSelectedCell(cell) {
+    const row = Math.floor(cell.id / size);
+    const column = cell.id % size;
+    nameBox.textContent = `${columnName(column)}${row + 1}`;
+  }
+
+  function gameOver(message) {
+    finished = true;
+    clearInterval(timerId);
+    statusElement.textContent = message;
+    formulaBox.textContent = "探索終了";
+    cells.filter((cell) => cell.mine).forEach((cell) => { cell.revealed = true; });
+  }
+
+  function finishGame() {
+    finished = true;
+    clearInterval(timerId);
+    statusElement.textContent = "ドラゴンを討伐。探索を完了しました。";
+    formulaBox.textContent = "探索完了";
+    const best = getBestTime();
+    if (best === null || seconds < best) {
+      try {
+        localStorage.setItem(`dragon-sweeper-best-${levelSelect.value}`, String(seconds));
+      } catch (error) {
+        console.warn("最短記録を保存できませんでした。", error);
+      }
+      updateBestTime();
+    }
+  }
+
+  function resolveBattle(enemy, isBoss = false) {
+    const enemyMaxHp = isBoss ? 12 + enemy.level * 2 : 2 + enemy.level * 2;
+    let enemyHp = enemyMaxHp;
+    let damageTaken = 0;
+    while (enemyHp > 0 && player.hp > 0) {
+      enemyHp -= player.attack;
+      if (enemyHp > 0) {
+        const damage = isBoss
+          ? Math.max(2, Math.ceil(enemy.level / 2) - Math.floor((player.level - 1) / 3))
+          : Math.max(1, enemy.level - Math.floor((player.level - 1) / 3));
+        damageTaken += damage;
+        player.hp = Math.max(0, player.hp - damage);
+      }
+    }
+    if (player.hp <= 0) {
+      updatePlayer();
+      battleLogElement.textContent = `${enemy.name} (${enemy.level}) に敗北。`;
+      gameOver("HPが0になりました。新しい探索を開始してください。");
+      return false;
+    }
+
+    if (isBoss) {
+      updatePlayer();
+      battleLogElement.textContent = `ドラゴン (${enemy.level}) を討伐。`;
+      return true;
+    }
+
+    player.experience += enemy.level;
+    const levelUps = [];
+    while (player.experience >= player.nextExperience) {
+      player.experience -= player.nextExperience;
+      player.level += 1;
+      player.nextExperience = player.level * 3;
+      player.maxHp += 4;
+      player.hp = Math.min(player.maxHp, player.hp + 4);
+      player.attack += 1;
+      levelUps.push(player.level);
+    }
+    updatePlayer();
+    const gainedLevels = levelUps.length ? ` レベル上昇 (${levelUps.join(", ")})。` : "";
+    battleLogElement.textContent = `${enemy.name} (${enemy.level}) を討伐。経験値 +${enemy.level}。${gainedLevels}`;
+    statusElement.textContent = "敵を討伐。出口を探索してください。";
+    formulaBox.textContent = `戦闘結果: HP -${damageTaken}、経験値 +${enemy.level}`;
+    return true;
+  }
+
+  function resolveCellEvent(cell) {
+    if (cell.enemy && !cell.enemy.defeated) {
+      if (!resolveBattle(cell.enemy)) return;
+      cell.enemy.defeated = true;
+    }
+    if (finished) return;
+    if (cell.herb && !cell.herbCollected) {
+      cell.herbCollected = true;
+      const recovered = Math.min(5, player.maxHp - player.hp);
+      player.hp += recovered;
+      updatePlayer();
+      battleLogElement.textContent = `薬草を取得。HP +${recovered}。`;
+      statusElement.textContent = "薬草を取得。HPが回復しました。";
+    }
+    if (cell.exit) {
+      cell.bossLevel = Math.max(3, player.level + 2);
+      if (resolveBattle({ name: "ドラゴン", level: cell.bossLevel }, true)) {
+        cell.bossDefeated = true;
+        finishGame();
+      }
+    }
+  }
+
+  function floodReveal(origin) {
+    const queue = [origin];
+    while (queue.length && !finished) {
+      const current = queue.pop();
+      const row = Math.floor(current.id / size);
+      const column = current.id % size;
+      for (const neighbor of neighbors(row, column)) {
+        if (
+          neighbor.revealed || neighbor.flagged || neighbor.mine
+          || neighbor.enemy || neighbor.herb || neighbor.exit
+        ) continue;
+        neighbor.revealed = true;
+        if (!neighbor.adjacent) queue.push(neighbor);
+      }
+    }
   }
 
   function reveal(cell) {
     if (finished || masked || cell.flagged || cell.revealed) return;
     if (!started) placeMines(cell);
     cell.revealed = true;
-    const row = Math.floor(cell.id / size);
-    const column = cell.id % size;
-    nameBox.textContent = `${columnName(column)}${row + 1}`;
+    setSelectedCell(cell);
 
     if (cell.mine) {
-      finished = true;
-      clearInterval(timerId);
-      cells.filter((item) => item.mine).forEach((item) => { item.revealed = true; });
-      statusElement.textContent = "罠にかかった！「新しい探索」でもう一度。";
-      formulaBox.textContent = "探索終了 - 罠を発見";
-    } else if (cell.exit) {
-      finishGame();
+      const damage = 5;
+      player.hp = Math.max(0, player.hp - damage);
+      updatePlayer();
+      battleLogElement.textContent = `罠を発見。HP -${damage}。`;
+      formulaBox.textContent = `罠に接触。HP -${damage}`;
+      if (player.hp <= 0) gameOver("HPが0になりました。新しい探索を開始してください。");
+      else statusElement.textContent = "罠に接触。HPが減少しました。";
     } else {
-      formulaBox.textContent = cell.adjacent ? `周囲に罠が ${cell.adjacent} 個あります` : "周囲に罠はありません";
-      if (cell.adjacent === 0) floodReveal(cell);
-      if (cells.every((item) => item.mine || item.revealed)) finishGame();
-    }
-    renderBoard();
-  }
-
-  function floodReveal(origin) {
-    const queue = [origin];
-    while (queue.length) {
-      const current = queue.pop();
-      const row = Math.floor(current.id / size);
-      const column = current.id % size;
-      for (const neighbor of neighbors(row, column)) {
-        if (neighbor.revealed || neighbor.flagged || neighbor.mine) continue;
-        neighbor.revealed = true;
-        if (!neighbor.adjacent) queue.push(neighbor);
+      resolveCellEvent(cell);
+      if (!finished && !cell.enemy && !cell.herb && !cell.exit && cell.adjacent === 0) {
+        floodReveal(cell);
+      }
+      if (!finished) {
+        if (cell.enemy) formulaBox.textContent = `${cell.enemy.name} (${cell.enemy.level})`;
+        else if (cell.exit) formulaBox.textContent = `ドラゴン (${cell.bossLevel})`;
+        else if (cell.herb) formulaBox.textContent = "薬草";
+        else formulaBox.textContent = cell.adjacent
+          ? `周囲の罠: ${cell.adjacent} 個`
+          : "周囲に罠なし";
       }
     }
+
+    if (!finished && cells.every((item) => item.mine || item.revealed)) finishGame();
+    renderBoard();
   }
 
   function toggleFlag(cell) {
@@ -234,27 +416,16 @@
     cell.flagged = !cell.flagged;
     const remaining = mineCount - cells.filter((item) => item.flagged).length;
     flagsElement.textContent = String(remaining).padStart(2, "0");
-    const row = Math.floor(cell.id / size);
-    const column = cell.id % size;
-    nameBox.textContent = `${columnName(column)}${row + 1}`;
-    formulaBox.textContent = cell.flagged ? "旗を立てました" : "旗を外しました";
+    setSelectedCell(cell);
+    formulaBox.textContent = cell.flagged ? "罠候補に旗を配置" : "旗を解除";
     renderBoard();
   }
 
-  function finishGame() {
-    finished = true;
-    clearInterval(timerId);
-    statusElement.textContent = "脱出成功！おめでとう。";
-    formulaBox.textContent = "探索完了 - 出口を発見";
-    const best = getBestTime();
-    if (!best || seconds < best) {
-      try {
-        localStorage.setItem(`excel-sweeper-best-${levelSelect.value}`, String(seconds));
-      } catch (error) {
-        console.warn("ベストタイムを保存できませんでした。", error);
-      }
-      updateBestTime();
-    }
+  function toggleFlagMode() {
+    if (finished || masked) return;
+    flagMode = !flagMode;
+    flagModeButton.setAttribute("aria-pressed", String(flagMode));
+    flagModeButton.textContent = `旗モード: ${flagMode ? "ON" : "OFF"}`;
   }
 
   function toggleWorkView() {
@@ -262,11 +433,12 @@
     gameView.hidden = masked;
     workView.hidden = !masked;
     disguiseButton.textContent = masked ? "探索に戻る" : "業務画面";
-    sheetName.textContent = masked ? "プロジェクト進捗" : "探索記録";
+    sheetName.textContent = masked ? "プロジェクト進捗" : "討伐記録";
   }
 
   document.querySelector("#new-game").addEventListener("click", makeBoard);
   levelSelect.addEventListener("change", makeBoard);
+  flagModeButton.addEventListener("click", toggleFlagMode);
   disguiseButton.addEventListener("click", toggleWorkView);
   makeBoard();
 })();

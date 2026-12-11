@@ -63,6 +63,8 @@ button { cursor: pointer; }
 .game-tools label { display: none; }
 .game-tools select, .game-tools button { height: 31px; border: 1px solid #c8c8c8; background: #fff; border-radius: 2px; padding: 0 9px; }
 .game-tools button { color: #fff; background: #217346; border-color: #217346; }
+.game-tools #flag-mode { color: #333; background: #f8f8f8; border-color: #c8c8c8; }
+.game-tools #flag-mode[aria-pressed="true"] { color: #fff; background: #8a5a18; border-color: #8a5a18; }
 
 .formula-row { height: 31px; display: flex; align-items: center; border-bottom: 1px solid #d8d8d8; }
 .name-box { width: 81px; height: 100%; display: grid; place-items: center; border-right: 1px solid #d8d8d8; }
@@ -74,19 +76,28 @@ main { min-height: calc(100vh - 250px); }
 .status-row > span:first-child { flex: 1; }
 .counter { display: inline-flex; gap: 6px; white-space: nowrap; }
 .counter b { color: #303030; font-weight: 500; font-variant-numeric: tabular-nums; }
+.hero-row { min-height: 31px; display: flex; align-items: center; flex-wrap: wrap; gap: 7px 20px; margin-bottom: 5px; padding: 4px 8px; color: #4b4b4b; background: #f7f7f7; border: 1px solid #e1e1e1; }
+.hero-row b { color: #242424; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hero-name { color: #185c37; font-weight: 600; }
+#battle-log { margin-left: auto; }
 .sheet-scroll { width: 100%; overflow: auto; border: 1px solid #d3d3d3; }
 .board { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.board th, .board td { width: 44px; height: 38px; padding: 0; text-align: center; border: 1px solid #d8d8d8; }
+.board th, .board td { width: 64px; min-width: 64px; height: 42px; padding: 0; text-align: center; border: 1px solid #d8d8d8; }
 .board thead th, .board tbody th { color: #686868; background: #f3f3f3; font-size: 11px; font-weight: 400; }
-.board .corner { width: 40px; }
+.board .corner { width: 40px; min-width: 40px; }
 .board .cell { position: relative; color: #217346; background: #fff; font-size: 14px; font-weight: 600; }
-.board button { width: 100%; height: 100%; border: 0; color: #4a4a4a; background: #f5f6f7; font-size: 15px; }
+.board button { width: 100%; min-height: 42px; height: 100%; padding: 2px; border: 0; color: #4a4a4a; background: #f5f6f7; font-size: 15px; }
 .board button:hover { background: #e6f1e9; }
 .board button:focus-visible { outline: 2px solid #107c41; outline-offset: -2px; }
 .board .revealed { background: #fff; }
 .board .revealed.empty { background: #fafafa; }
 .board .flagged { color: #c04a35; font-size: 16px; }
-.board .mine { color: #a4262c; background: #fce8e6; }
+.board .mine, .board .trap { color: #a4262c; background: #fce8e6; }
+.board .enemy, .board .boss { white-space: normal; overflow-wrap: anywhere; font-size: 11px; font-weight: 600; line-height: 1.15; }
+.board .enemy { color: #7a3d24; background: #f5eee8; }
+.board .enemy.defeated { color: #6e6e6e; background: #f4f4f4; }
+.board .boss { color: #8e2529; background: #fff0ee; }
+.board .herb { color: #28713f; background: #eff7ef; }
 .board .exit { color: #217346; background: #e4f3e8; }
 .board .number-1 { color: #1565c0; }
 .board .number-2 { color: #388e3c; }
@@ -116,7 +127,11 @@ main { min-height: calc(100vh - 250px); }
   .sheet-view { padding: 8px 7px; }
   .status-row { gap: 9px; font-size: 11px; }
   .status-row > span:first-child { min-width: 130px; }
+  .hero-row { gap: 6px 12px; }
+  #battle-log { flex-basis: 100%; margin-left: 0; }
+  .game-tools { gap: 5px; }
   .board { width: max-content; }
-  .board th, .board td { width: 34px; height: 34px; }
-  .board .corner { width: 34px; }
+  .board th, .board td { width: 58px; min-width: 58px; height: 38px; }
+  .board button { min-height: 38px; }
+  .board .corner { width: 34px; min-width: 34px; }
 }

@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#185c37">
-    <meta name="description" content="表計算ソフトそっくりの画面で遊ぶ、文字だけのダンジョン探索ゲーム。">
-    <title>月次報告.xlsx - Excel</title>
+    <meta name="description" content="表計算ソフト風の画面で遊ぶ、文字ベースのマインスイーパーRPG。">
+    <title>ドラゴンスイーパー.xlsx - Excel</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="./style.css">
     <script src="./game.js" defer></script>
@@ -13,7 +13,7 @@
   <body>
     <header class="titlebar">
       <a class="excel-mark" href="#" aria-label="Excel">X</a>
-      <span class="file-name">月次報告.xlsx</span>
+      <span class="file-name">ドラゴンスイーパー.xlsx</span>
       <span class="save-state"><span class="save-dot"></span> すべて保存済み</span>
       <span class="account">J</span>
     </header>
@@ -46,34 +46,41 @@
         <div class="ribbon-caption">数値</div>
       </div>
       <div class="ribbon-group game-tools">
-        <label for="level">探索範囲</label>
-        <select id="level" aria-label="探索範囲">
-          <option value="small">小規模 9×9</option>
-          <option value="medium" selected>標準 12×12</option>
-          <option value="large">大規模 15×15</option>
+        <label for="level">難易度</label>
+        <select id="level" aria-label="難易度">
+          <option value="small">初級 (9×9)</option>
+          <option value="medium" selected>標準 (12×12)</option>
+          <option value="large">上級 (15×15)</option>
         </select>
-        <button id="new-game" type="button">新しい探索</button>
+        <button id="new-game" type="button">探索を開始</button>
+        <button id="flag-mode" type="button" aria-pressed="false">旗モード: OFF</button>
       </div>
     </section>
 
     <div class="formula-row">
       <div class="name-box" id="name-box">A1</div>
       <span class="fx">fx</span>
-      <div class="formula-box" id="formula-box" aria-live="polite">探索するセルを選択してください</div>
+      <div class="formula-box" id="formula-box" aria-live="polite">セルを選択してください</div>
     </div>
 
     <main>
       <section id="game-view" class="sheet-view">
         <div class="status-row" aria-live="polite">
-          <span id="status">出口を探そう。数字は隣接する罠の数です。</span>
+          <span id="status">出口にいるドラゴンの討伐が目標です。数字は周囲の罠の数を示します。</span>
           <span class="counter"><span>経過</span><b id="timer">00:00</b></span>
           <span class="counter"><span>旗</span><b id="flags">00</b></span>
           <span class="counter"><span>記録</span><b id="best-time">--:--</b></span>
         </div>
-        <div class="sheet-scroll">
-          <table id="board" class="board" aria-label="ダンジョン探索盤"></table>
+        <div class="hero-row" aria-live="polite">
+          <span class="hero-name" id="hero-name">探索者 (1)</span>
+          <span>HP <b id="health">18/18</b></span>
+          <span>経験値 <b id="experience">0/3</b></span>
+          <span id="battle-log">戦闘記録: 未発生</span>
         </div>
-        <p class="hint">セルをクリックして探索　・　右クリックで旗　・　最初の一手は安全です</p>
+        <div class="sheet-scroll">
+          <table id="board" class="board" aria-label="ドラゴン探索盤"></table>
+        </div>
+        <p class="hint">セルを選択して探索。右クリックまたは旗モードで旗を配置。最初のセルは安全です</p>
       </section>
 
       <section id="work-view" class="sheet-view work-view" hidden>
@@ -101,7 +108,7 @@
 
     <footer class="sheet-footer">
       <button class="sheet-nav" type="button" aria-label="前のシート">‹</button>
-      <button class="sheet-tab active" id="sheet-name" type="button">探索記録</button>
+      <button class="sheet-tab active" id="sheet-name" type="button">討伐記録</button>
       <button class="add-sheet" type="button" aria-label="シートを追加">＋</button>
       <span class="footer-note">準備完了</span>
       <span class="zoom">−　100%　＋</span>
