@@ -19,6 +19,7 @@
     { name: "ミミック", level: 10, count: 1 },
   ];
   const bossLevel = 13;
+  const trapLevel = 100;
   const earlyLevels = [
     { maxHp: 5, experience: 4 },
     { maxHp: 6, experience: 7 },
@@ -178,7 +179,7 @@
     for (let i = 0; i < preset.traps; i += 1) {
       const cell = candidates[cursor];
       cell.trap = true;
-      cell.power = 99;
+      cell.power = trapLevel;
       cursor += 1;
     }
     for (const type of enemyTypes) {
@@ -254,7 +255,7 @@
           button.classList.add("revealed");
           if (cell.trap) {
             button.classList.add("trap");
-            button.textContent = "罠 (99)";
+            button.textContent = `罠 (${trapLevel})`;
           } else if (cell.enemy) {
             button.classList.add("enemy");
             if (cell.enemy.defeated) button.classList.add("defeated");
@@ -296,7 +297,7 @@
     if (cell.flagged) return `${position}: マーク済み`;
     if (cell.boss) return `${position}: ドラゴン (${bossLevel})`;
     if (!cell.revealed) return `${position}: 未探索`;
-    if (cell.trap) return `${position}: 罠 (99)`;
+    if (cell.trap) return `${position}: 罠 (${trapLevel})`;
     if (cell.enemy) return `${position}: ${cell.enemy.name} (${cell.enemy.level})`;
     if (cell.item === "heart") return `${position}: ハート${cell.itemCollected ? " 使用済" : ""}`;
     if (cell.item === "orb") return `${position}: 青オーブ`;
@@ -371,15 +372,15 @@
   }
 
   function revealTrap(cell) {
-    if (player.hp < 99) {
+    if (player.hp < trapLevel) {
       gameOver("ジョージは罠に倒されました。");
       return;
     }
-    player.hp -= 99;
+    player.hp -= trapLevel;
     updatePlayer();
-    statusElement.textContent = "罠を発見。HPが99減少しました。";
-    battleLogElement.textContent = "罠 (99)。HP -99。";
-    formulaBox.textContent = "罠に接触。HP -99";
+    statusElement.textContent = `罠を発見。HPが${trapLevel}減少しました。`;
+    battleLogElement.textContent = `罠 (${trapLevel})。HP -${trapLevel}。`;
+    formulaBox.textContent = `罠に接触。HP -${trapLevel}`;
     if (player.hp === 0) statusElement.textContent += " レベルアップまたはハートの取得が必要です。";
     cell.revealed = true;
   }
@@ -468,7 +469,7 @@
     }
     if (!finished) {
       if (cell.boss) formulaBox.textContent = `ドラゴン (${bossLevel})`;
-      else if (cell.trap) formulaBox.textContent = "罠 (99)";
+      else if (cell.trap) formulaBox.textContent = `罠 (${trapLevel})`;
       else if (cell.enemy) formulaBox.textContent = `${cell.enemy.name} (${cell.enemy.level})`;
       else if (cell.item === "heart") formulaBox.textContent = cell.itemCollected ? "ハート 使用済" : "ハート";
       else if (cell.item === "orb") formulaBox.textContent = "青オーブ";
