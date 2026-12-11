@@ -1,0 +1,122 @@
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif;
+  color: #242424;
+  background: #fff;
+  font-size: 13px;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 360px; }
+button, select { font: inherit; }
+button { cursor: pointer; }
+
+.titlebar {
+  height: 48px;
+  padding: 0 17px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+  background: #185c37;
+}
+.excel-mark {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 25px;
+  color: #185c37;
+  background: #fff;
+  border-radius: 2px;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.file-name { font-size: 14px; }
+.save-state { margin-left: 8px; color: #d3e6d9; font-size: 12px; }
+.save-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #9ed5a9; }
+.account {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  border: 1px solid #d5e7db;
+  border-radius: 50%;
+}
+
+.tabs { height: 38px; display: flex; align-items: stretch; padding: 0 18px; border-bottom: 1px solid #d5d5d5; gap: 19px; }
+.tab, .share-button { border: 0; background: transparent; color: #333; }
+.tab { position: relative; padding: 0 1px; white-space: nowrap; }
+.tab.active::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; background: #16834a; content: ""; }
+.share-button { margin: 4px 0 4px auto; padding: 0 17px; color: #fff; background: #217346; border-radius: 3px; white-space: nowrap; }
+
+.ribbon { min-height: 83px; display: flex; align-items: stretch; padding: 5px 14px 3px; border-bottom: 1px solid #d5d5d5; gap: 0; }
+.ribbon-group { min-width: 82px; display: flex; align-items: center; justify-content: center; flex-direction: column; border-right: 1px solid #e4e4e4; padding: 0 12px; }
+.ribbon-button { height: 39px; padding: 0 10px; color: #343434; border: 0; background: transparent; }
+.ribbon-caption, .font-caption { margin-top: auto; padding-bottom: 2px; color: #666; font-size: 10px; }
+.font-group { min-width: 224px; align-items: flex-start; }
+.font-row { width: 100%; height: 30px; display: flex; align-items: center; gap: 13px; padding: 0 8px; border: 1px solid #ddd; }
+.font-row span:first-child { flex: 1; }
+.font-caption { align-self: center; }
+.game-tools { flex-direction: row; justify-content: flex-start; gap: 8px; border-right: 0; padding-left: 15px; }
+.game-tools label { display: none; }
+.game-tools select, .game-tools button { height: 31px; border: 1px solid #c8c8c8; background: #fff; border-radius: 2px; padding: 0 9px; }
+.game-tools button { color: #fff; background: #217346; border-color: #217346; }
+
+.formula-row { height: 31px; display: flex; align-items: center; border-bottom: 1px solid #d8d8d8; }
+.name-box { width: 81px; height: 100%; display: grid; place-items: center; border-right: 1px solid #d8d8d8; }
+.fx { width: 43px; color: #777; text-align: center; font-family: Georgia, serif; font-style: italic; }
+.formula-box { flex: 1; padding: 0 9px; white-space: nowrap; overflow: hidden; }
+main { min-height: calc(100vh - 250px); }
+.sheet-view { padding: 9px 14px 10px; }
+.status-row { min-height: 32px; display: flex; align-items: center; gap: 22px; color: #545454; }
+.status-row > span:first-child { flex: 1; }
+.counter { display: inline-flex; gap: 6px; white-space: nowrap; }
+.counter b { color: #303030; font-weight: 500; font-variant-numeric: tabular-nums; }
+.sheet-scroll { width: 100%; overflow: auto; border: 1px solid #d3d3d3; }
+.board { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.board th, .board td { width: 44px; height: 38px; padding: 0; text-align: center; border: 1px solid #d8d8d8; }
+.board thead th, .board tbody th { color: #686868; background: #f3f3f3; font-size: 11px; font-weight: 400; }
+.board .corner { width: 40px; }
+.board .cell { position: relative; color: #217346; background: #fff; font-size: 14px; font-weight: 600; }
+.board button { width: 100%; height: 100%; border: 0; color: #4a4a4a; background: #f5f6f7; font-size: 15px; }
+.board button:hover { background: #e6f1e9; }
+.board button:focus-visible { outline: 2px solid #107c41; outline-offset: -2px; }
+.board .revealed { background: #fff; }
+.board .revealed.empty { background: #fafafa; }
+.board .flagged { color: #c04a35; font-size: 16px; }
+.board .mine { color: #a4262c; background: #fce8e6; }
+.board .exit { color: #217346; background: #e4f3e8; }
+.board .number-1 { color: #1565c0; }
+.board .number-2 { color: #388e3c; }
+.board .number-3 { color: #d32f2f; }
+.board .number-4 { color: #673ab7; }
+.board .number-5, .board .number-6, .board .number-7, .board .number-8 { color: #9a5700; }
+.hint { margin: 7px 2px 0; color: #717171; font-size: 11px; }
+
+.work-table { width: 100%; min-width: 560px; border-collapse: collapse; table-layout: fixed; }
+.work-table th, .work-table td { height: 37px; border: 1px solid #d8d8d8; padding: 0 10px; text-align: left; font-weight: 400; }
+.work-table th { width: 45px; text-align: center; color: #686868; background: #f3f3f3; }
+.work-table thead th { color: #333; background: #f5f5f5; font-weight: 500; }
+.work-table tbody tr:nth-child(odd) { background: #fbfbfb; }
+.sheet-footer { height: 38px; display: flex; align-items: center; gap: 5px; border-top: 1px solid #d4d4d4; color: #626262; }
+.sheet-nav, .add-sheet { height: 100%; padding: 0 11px; color: #666; border: 0; background: transparent; font-size: 18px; }
+.sheet-tab { height: 100%; padding: 0 17px; border: 0; border-bottom: 2px solid #217346; background: #fff; }
+.footer-note { margin-left: 15px; font-size: 11px; }
+.zoom { margin-left: auto; padding: 0 18px; font-size: 11px; }
+
+@media (max-width: 720px) {
+  .tabs { gap: 12px; overflow-x: auto; padding: 0 10px; }
+  .tab:nth-of-type(n+4), .font-group, .ribbon-group:not(.game-tools):not(.font-group) { display: none; }
+  .ribbon { min-height: 52px; padding: 5px; }
+  .game-tools { padding: 0 3px; }
+  .game-tools label { display: block; }
+  .game-tools select, .game-tools button { font-size: 11px; padding: 0 6px; }
+  .sheet-view { padding: 8px 7px; }
+  .status-row { gap: 9px; font-size: 11px; }
+  .status-row > span:first-child { min-width: 130px; }
+  .board { width: max-content; }
+  .board th, .board td { width: 34px; height: 34px; }
+  .board .corner { width: 34px; }
+}
