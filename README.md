@@ -12,4 +12,4 @@ Excel Online風の表計算画面で遊ぶ、画像を使わないダンジョ�
 
 ## GitHub Pages
 
-`main` ブランチへの push で GitHub Actions が Pages に自動デプロイします。リポジトリの Settings → Pages で、公開元を GitHub Actions に設定してください。
+`main` ブランチへの push で GitHub Actions が Pages を有効化して自動デプロイします。
