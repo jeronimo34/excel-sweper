@@ -125,9 +125,11 @@ main { min-height: calc(100vh - 250px); }
 .zoom { margin-left: auto; padding: 0 18px; font-size: 11px; }
 
 @media (max-width: 720px) {
-  .tabs { gap: 12px; padding: 0 10px; }
+  .titlebar { height: 34px; padding: 0 10px; }
+  .tabs { height: 32px; gap: 12px; padding: 0 10px; }
   .tab:nth-of-type(n+3), .font-group, .ribbon-group:not(.game-tools):not(.font-group) { display: none; }
-  .ribbon { min-height: 52px; padding: 5px; }
+  .ribbon { min-height: 42px; padding: 5px; }
+  .formula-row { height: 24px; }
   .game-tools { padding: 0 3px; }
   .game-tools button { font-size: 11px; padding: 0 6px; }
   main { min-height: 0; }
@@ -140,7 +142,7 @@ main { min-height: calc(100vh - 250px); }
   #game-view > .hint { display: none; }
   #game-view .sheet-scroll { overflow: hidden; }
   .board { width: 100%; min-width: 0; }
-  .board th, .board td { height: clamp(16px, min(calc((100vw - 55px) / 13), calc((100dvh - 360px) / 11)), 38px); }
+  .board th, .board td { height: clamp(16px, min(calc((100vw - 55px) / 10), calc((100dvh - 310px) / 14)), 38px); }
   .board .corner, .board tbody th { width: 24px; min-width: 24px; font-size: 9px; }
   .board button { padding: 0; font-size: clamp(9px, 3vw, 13px); line-height: 1; overflow: hidden; }
   .board .enemy, .board .boss { font-size: clamp(7px, 2vw, 9px); line-height: 1; }
@@ -159,4 +161,5 @@ main { min-height: calc(100vh - 250px); }
   .status-row { flex-wrap: nowrap; }
   .status-row > span:first-child { flex-basis: 0; }
   #battle-log { flex-basis: auto; margin-left: auto; }
+  .board th, .board td { height: clamp(11px, calc((100dvh - 200px) / 14), 30px); font-size: 9px; line-height: 1; }
 }

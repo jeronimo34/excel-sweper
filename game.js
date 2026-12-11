@@ -1,6 +1,6 @@
 (() => {
-  const columns = 13;
-  const rows = 10;
+  const columns = 10;
+  const rows = 13;
   const trapCount = 9;
   const heartCount = 9;
   const enemyTypes = [
@@ -91,7 +91,7 @@
 
   function getBestTime() {
     try {
-      const value = localStorage.getItem("dragon-sweeper-best-13x10");
+      const value = localStorage.getItem("dragon-sweeper-best-10x13");
       const saved = Number(value);
       return value !== null && Number.isFinite(saved) && saved >= 0 ? saved : null;
     } catch (error) {
@@ -125,6 +125,7 @@
       revealed: false,
       flagged: false,
       trap: false,
+      trapTriggered: false,
       boss: false,
       bossDefeated: false,
       enemy: null,
@@ -135,7 +136,11 @@
     const boss = cells[indexOf(Math.floor(rows / 2), Math.floor(columns / 2))];
     boss.boss = true;
     boss.power = bossLevel;
-    const orbCandidates = cells.filter((cell) => !cell.boss);
+    const orbCandidates = cells.filter((cell) => {
+      const row = Math.floor(cell.id / columns);
+      const column = cell.id % columns;
+      return !cell.boss && row >= 2 && row < rows - 2 && column >= 2 && column < columns - 2;
+    });
     orbCandidates[Math.floor(Math.random() * orbCandidates.length)].item = "orb";
     started = false;
     finished = false;
@@ -334,7 +339,7 @@
     const best = getBestTime();
     if (best === null || seconds < best) {
       try {
-        localStorage.setItem("dragon-sweeper-best-13x10", String(seconds));
+        localStorage.setItem("dragon-sweeper-best-10x13", String(seconds));
       } catch (error) {
         console.warn("最短記録を保存できませんでした。", error);
       }
@@ -377,6 +382,7 @@
   }
 
   function revealTrap(cell) {
+    cell.trapTriggered = true;
     if (player.hp < trapLevel) {
       gameOver("保留案件の処理に必要な稼働が不足しています。");
       return;
@@ -402,29 +408,30 @@
     finishGame();
   }
 
-  function revealCross(orbCell) {
+  function revealOrbArea(orbCell) {
     const row = Math.floor(orbCell.id / columns);
     const column = orbCell.id % columns;
-    const directions = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-    for (const [dy, dx] of directions) {
-      for (let distance = 1; distance <= 3; distance += 1) {
-        const y = row + dy * distance;
-        const x = column + dx * distance;
-        if (y < 0 || y >= rows || x < 0 || x >= columns || finished) continue;
-        exposeCell(cells[indexOf(y, x)], true);
+    const offsets = [[-2, 0], [2, 0], [0, -2], [0, 2]];
+    for (let dy = -1; dy <= 1; dy += 1) {
+      for (let dx = -1; dx <= 1; dx += 1) {
+        if (dy || dx) offsets.push([dy, dx]);
       }
     }
-    if (!finished) {
-      statusElement.textContent = "照会を実施。上下左右の最大12マスを確認しました。";
-      battleLogElement.textContent = "照会。最大12マスを確認。";
+    for (const [dy, dx] of offsets) {
+      const target = cells[indexOf(row + dy, column + dx)];
+      target.flagged = false;
+      exposeCell(target, true);
     }
+    flagsElement.textContent = String(trapCount - cells.filter((cell) => cell.flagged).length).padStart(2, "0");
+    statusElement.textContent = "照会を実施。中心を含む13マスを確認しました。";
+    battleLogElement.textContent = "照会。中心を含む13マスを確認。";
   }
 
   function exposeCell(cell, fromOrb = false) {
     if (cell.revealed || cell.flagged || finished) return;
     cell.revealed = true;
     if (cell.trap) {
-      revealTrap(cell);
+      if (!fromOrb) revealTrap(cell);
     } else if (cell.enemy) {
       if (!fromOrb) defeatEnemy(cell);
     } else if (cell.boss) {
@@ -433,9 +440,9 @@
       statusElement.textContent = "補充を確認。再度選択すると稼働を全回復します。";
     } else if (cell.item === "orb") {
       cell.itemCollected = true;
-      statusElement.textContent = "照会を実施。上下左右のマスを確認します。";
+      statusElement.textContent = "照会を実施。周囲のマスを確認します。";
       formulaBox.textContent = "照会を実施";
-      revealCross(cell);
+      revealOrbArea(cell);
     } else if (!fromOrb && cell.clue === 0) {
       floodReveal(cell);
     }
@@ -465,6 +472,7 @@
     setSelectedCell(cell);
     if (cell.boss) revealBoss(cell);
     else if (!cell.revealed) exposeCell(cell);
+    else if (cell.trap && !cell.trapTriggered) revealTrap(cell);
     else if (cell.enemy && !cell.enemy.defeated) defeatEnemy(cell);
     else if (cell.item === "heart" && !cell.itemCollected) {
       player.hp = player.maxHp;
