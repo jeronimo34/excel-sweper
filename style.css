@@ -64,6 +64,9 @@ button { cursor: pointer; }
 .game-tools button { color: #fff; background: #217346; border-color: #217346; }
 .game-tools #flag-mode { color: #333; background: #f8f8f8; border-color: #c8c8c8; }
 .game-tools #flag-mode[aria-pressed="true"] { color: #fff; background: #8a5a18; border-color: #8a5a18; }
+.mark-type-control { display: flex; align-items: center; gap: 5px; color: #444; font-size: 11px; }
+.mark-type-control[hidden] { display: none; }
+.mark-type-control select { height: 31px; max-width: 130px; padding: 0 5px; border: 1px solid #c8c8c8; background: #fff; color: #333; font: inherit; }
 
 .formula-row { height: 31px; display: flex; align-items: center; border-bottom: 1px solid #d8d8d8; }
 .name-box { width: 81px; height: 100%; display: grid; place-items: center; border-right: 1px solid #d8d8d8; }
@@ -91,11 +94,13 @@ main { min-height: calc(100vh - 250px); }
 .board button:focus-visible { outline: 2px solid #107c41; outline-offset: -2px; }
 .board .revealed { background: #fff; }
 .board .revealed.empty { background: #fafafa; }
-.board .flagged { color: #c04a35; font-size: 16px; }
+.board .flagged { color: #c04a35; font-size: 9px; font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
+.board .flagged.mark-safe { color: #185c37; }
+.board .flagged.mark-tagosaku { color: #a4262c; }
+.board .flagged[class*="mark-enemy-"] { color: #7a3d24; }
 .board .trap { color: #a4262c; background: #fce8e6; }
 .board .enemy, .board .boss { white-space: normal; overflow-wrap: anywhere; font-size: 11px; font-weight: 600; line-height: 1.15; }
 .board .enemy { color: #7a3d24; background: #f5eee8; }
-.board .enemy.defeated { color: #6e6e6e; background: #f4f4f4; }
 .board .boss { color: #8e2529; background: #fff0ee; }
 .board .heart { color: #b94149; background: #fff0f0; }
 .board .orb { color: #1769aa; background: #edf5fc; }
@@ -134,7 +139,9 @@ main { min-height: calc(100vh - 250px); }
   .status-row > span:first-child { flex-basis: 100%; min-width: 0; }
   .hero-row { gap: 6px 12px; }
   #battle-log { flex-basis: 100%; margin-left: 0; }
-  .game-tools { gap: 5px; }
+  .game-tools { gap: 5px; flex-wrap: wrap; }
+  .mark-type-control { gap: 3px; font-size: 10px; }
+  .mark-type-control select { max-width: 106px; height: 28px; padding: 0 3px; }
   #game-view > .hint { display: none; }
   #game-view .sheet-scroll { overflow: hidden; }
   .board { width: 100%; min-width: 0; }
@@ -143,6 +150,7 @@ main { min-height: calc(100vh - 250px); }
   .board button { padding: 0; font-size: clamp(9px, 3vw, 13px); line-height: 1; overflow: hidden; }
   .board .enemy, .board .boss { font-size: clamp(7px, 2vw, 9px); line-height: 1; }
   .board .heart, .board .orb, .board .trap, .board .item { font-size: clamp(7px, 2vw, 9px); }
+  .board .flagged { font-size: clamp(6px, 1.8vw, 9px); line-height: 1; }
   .guide-table th, .guide-table td { padding: 7px; font-size: 11px; }
   .sheet-grid th:first-child { width: 28px; }
   .sheet-grid .field-name { width: 78px; }
