@@ -1,6 +1,6 @@
 (() => {
   const presets = {
-    small: { size: 9, traps: 5, hearts: 4, orbs: 1, enemyScale: 0.5 },
+    small: { size: 9, traps: 5, hearts: 4, orbs: 1, enemyScale: 0.5, extraLevel8: 9 },
     medium: { size: 13, traps: 9, hearts: 9, orbs: 1, enemyScale: 1 },
     large: { size: 15, traps: 14, hearts: 14, orbs: 2, enemyScale: 1.5 },
   };
@@ -17,6 +17,14 @@
     { name: "魔眼", level: 5, count: 3 },
     { name: "魔術師", level: 1, count: 1 },
     { name: "ミミック", level: 10, count: 1 },
+  ];
+  const bossLevel = 13;
+  const earlyLevels = [
+    { maxHp: 5, experience: 4 },
+    { maxHp: 6, experience: 7 },
+    { maxHp: 6, experience: 9 },
+    { maxHp: 7, experience: 9 },
+    { maxHp: 7, experience: 10 },
   ];
   const boardElement = document.querySelector("#board");
   const statusElement = document.querySelector("#status");
@@ -71,7 +79,11 @@
   }
 
   function experienceRequired() {
-    return 4 + player.level;
+    return earlyLevels[player.level - 1]?.experience ?? player.level + 5;
+  }
+
+  function maxHealth(level) {
+    return earlyLevels[level - 1]?.maxHp ?? 7 + Math.floor((level - 4) / 2);
   }
 
   function getBestTime() {
@@ -119,11 +131,11 @@
       item: null,
       itemCollected: false,
     }));
-    player = { level: 0, hp: 5, maxHp: 5, experience: 0 };
+    player = { level: 1, hp: 5, maxHp: 5, experience: 0 };
     const middle = Math.floor(size / 2);
     const boss = cells[indexOf(middle, middle)];
     boss.boss = true;
-    boss.power = 15;
+    boss.power = bossLevel;
     started = false;
     finished = false;
     flagMode = false;
@@ -170,7 +182,8 @@
       cursor += 1;
     }
     for (const type of enemyTypes) {
-      const count = Math.round(type.count * preset.enemyScale);
+      const count = Math.round(type.count * preset.enemyScale)
+        + (type.name === "紫魔物" ? (preset.extraLevel8 ?? 0) : 0);
       for (let i = 0; i < count; i += 1) {
         const cell = candidates[cursor];
         cell.enemy = { name: type.name, level: type.level, defeated: false };
@@ -236,7 +249,7 @@
         button.setAttribute("aria-label", cellLabel(cell, row, column));
         if (cell.boss) {
           button.classList.add("revealed", "boss");
-          button.textContent = cell.bossDefeated ? "ドラゴン\n討伐" : "ドラゴン (15)";
+          button.textContent = cell.bossDefeated ? "ドラゴン\n討伐" : `ドラゴン (${bossLevel})`;
         } else if (cell.revealed) {
           button.classList.add("revealed");
           if (cell.trap) {
@@ -281,7 +294,7 @@
   function cellLabel(cell, row, column) {
     const position = `${columnName(column)}${row + 1}`;
     if (cell.flagged) return `${position}: マーク済み`;
-    if (cell.boss) return `${position}: ドラゴン (15)`;
+    if (cell.boss) return `${position}: ドラゴン (${bossLevel})`;
     if (!cell.revealed) return `${position}: 未探索`;
     if (cell.trap) return `${position}: 罠 (99)`;
     if (cell.enemy) return `${position}: ${cell.enemy.name} (${cell.enemy.level})`;
@@ -326,19 +339,15 @@
     updatePlayer();
   }
 
-  function experienceToNextLevel() {
-    return 4 + player.level;
-  }
-
   function levelUp() {
-    const required = experienceToNextLevel();
+    const required = experienceRequired();
     if (finished || masked || player.experience < required) return;
     player.experience -= required;
     player.level += 1;
-    player.maxHp += 1;
+    player.maxHp = maxHealth(player.level);
     player.hp = player.maxHp;
-    statusElement.textContent = `ジョージ (${player.level}) にレベルアップ。最大HPが1増加し、全回復しました。`;
-    battleLogElement.textContent = `レベルアップ。次の必要経験値 ${experienceToNextLevel()}。`;
+    statusElement.textContent = `ジョージ (${player.level}) にレベルアップ。HPが全回復しました。`;
+    battleLogElement.textContent = `レベルアップ。次の必要経験値 ${experienceRequired()}。`;
     formulaBox.textContent = `ジョージ (${player.level})。HP全回復`;
     updatePlayer();
   }
@@ -376,14 +385,14 @@
   }
 
   function revealBoss(cell) {
-    if (player.hp < 15) {
-      gameOver("ジョージはドラゴン (15) に倒されました。");
+    if (player.hp < bossLevel) {
+      gameOver(`ジョージはドラゴン (${bossLevel}) に倒されました。`);
       return;
     }
-    player.hp -= 15;
+    player.hp -= bossLevel;
     cell.bossDefeated = true;
     updatePlayer();
-    battleLogElement.textContent = "ドラゴン (15) を討伐。HP -15。";
+    battleLogElement.textContent = `ドラゴン (${bossLevel}) を討伐。HP -${bossLevel}。`;
     finishGame();
   }
 
@@ -456,7 +465,7 @@
     if (cell.boss) revealBoss(cell);
     else if (!cell.revealed) exposeCell(cell);
     if (!finished) {
-      if (cell.boss) formulaBox.textContent = "ドラゴン (15)";
+      if (cell.boss) formulaBox.textContent = `ドラゴン (${bossLevel})`;
       else if (cell.trap) formulaBox.textContent = "罠 (99)";
       else if (cell.enemy) formulaBox.textContent = `${cell.enemy.name} (${cell.enemy.level})`;
       else if (cell.item === "heart") formulaBox.textContent = "ハート";
