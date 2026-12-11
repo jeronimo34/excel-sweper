@@ -12,8 +12,8 @@
     { name: "スライム", level: 5, count: 5 },
     { name: "大蛇", level: 6, count: 2 },
     { name: "サラマンダー", level: 7, count: 2 },
-    { name: "紫魔物", level: 8, count: 5 },
-    { name: "騎士", level: 9, count: 2 },
+    { name: "紫魔物", level: 8, count: 4 },
+    { name: "騎士", level: 9, count: 1 },
     { name: "大剣士", level: 10, count: 1 },
     { name: "魔眼", level: 5, count: 3 },
     { name: "魔術師", level: 1, count: 1 },
@@ -82,6 +82,8 @@
   }
 
   function maxHealth(level) {
+    if (level >= 13) return 13 + Math.floor((level - 13) / 2);
+    if (level >= 11) return level;
     return earlyLevels[level - 1]?.maxHp ?? 7 + Math.floor((level - 4) / 2);
   }
 
