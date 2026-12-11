@@ -7,8 +7,8 @@
     <meta name="description" content="表計算画面の案件管理表。">
     <title>案件管理表.xlsx - Excel</title>
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="./style.css?v=2">
-    <script src="./game.js?v=2" defer></script>
+    <link rel="stylesheet" href="./style.css?v=3">
+    <script src="./game.js?v=3" defer></script>
   </head>
   <body>
     <header class="titlebar">
@@ -25,7 +25,6 @@
       <button class="tab" type="button">数式</button>
       <button class="tab" type="button">データ</button>
       <button class="tab" type="button">表示</button>
-      <button class="share-button" id="disguise-button" type="button">業務画面</button>
     </nav>
 
     <section class="ribbon" aria-label="ホーム">
@@ -81,62 +80,43 @@
       </section>
 
       <section id="guide-view" class="sheet-view guide-view" hidden>
-        <h1>操作方法</h1>
-        <table class="guide-table">
+        <h1 class="guide-title">操作方法・案件一覧</h1>
+        <table class="guide-table sheet-grid">
+          <thead><tr><th class="sheet-corner"></th><th>A</th><th>B</th></tr></thead>
           <tbody>
-            <tr><th>目標</th><td>中央の黒田 (13) の案件を処理します。</td></tr>
-            <tr><th>数値</th><td>周囲8マスに残っている案件と保留の数値合計です。案件を処理すると、隣接マスの数値が更新されます。</td></tr>
-            <tr><th>案件</th><td>名前の後の数値以上の稼働があれば処理できます。処理時に同じ数の稼働を消費します。もう一度選択すると同じ数の実績を受領します。不足すると終了します。</td></tr>
-            <tr><th>更新</th><td>必要実績に達したら佐藤を選択します。余剰実績は持ち越され、更新時に稼働が全回復します。</td></tr>
-            <tr><th>補充</th><td>確認後、もう一度選択すると稼働が全回復します。</td></tr>
-            <tr><th>照会</th><td>開始時から表示されています。選択すると中心を含む3×3マスと、その上下左右各1マスの計13マスを確認します。範囲内のマークは解除され、案件と保留は再度選択すると処理します。</td></tr>
-            <tr><th>田吾作</th><td>山田 (10) の処理後に出現します。選択すると全ての保留が実績に変わり、それぞれ選択すると実績3を獲得します。</td></tr>
-            <tr><th>マーク</th><td>Shiftキー、右クリック、またはマークモードでマスに印を付けます。</td></tr>
+            <tr><th scope="row">1</th><td class="field-name">目標</td><td>中央の黒田 (13) の案件を処理します。</td></tr>
+            <tr><th scope="row">2</th><td class="field-name">数値</td><td>周囲8マスに残っている案件と保留の数値合計です。案件を処理すると、隣接マスの数値が更新されます。</td></tr>
+            <tr><th scope="row">3</th><td class="field-name">案件処理</td><td>名前の後の数値以上の稼働があれば処理できます。処理時に同じ数の稼働を消費します。もう一度選択すると同じ数の実績を受領します。不足すると終了します。</td></tr>
+            <tr><th scope="row">4</th><td class="field-name">昇級</td><td>必要実績に達したら佐藤を選択します。余剰実績は持ち越され、昇級時に稼働が全回復します。</td></tr>
+            <tr><th scope="row">5</th><td class="field-name">補充</td><td>確認後、もう一度選択すると稼働が全回復します。</td></tr>
+            <tr><th scope="row">6</th><td class="field-name">照会</td><td>開始時から表示されています。選択すると中心を含む3×3マスと、その上下左右各1マスの計13マスを確認します。範囲内のマークは解除され、案件と保留は再度選択すると処理します。</td></tr>
+            <tr><th scope="row">7</th><td class="field-name">田吾作</td><td>山田 (10) の処理後に出現します。選択すると全ての保留が実績に変わり、それぞれ選択すると実績3を獲得します。</td></tr>
+            <tr><th scope="row">8</th><td class="field-name">マーク</td><td>Shiftキー、右クリック、またはマークモードでマスに印を付けます。</td></tr>
           </tbody>
         </table>
 
         <h2>案件の種類と数</h2>
-        <table class="guide-table enemy-table">
-          <thead><tr><th>レベル</th><th>種類</th><th>数</th></tr></thead>
+        <table class="guide-table sheet-grid enemy-table">
+          <thead><tr><th class="sheet-corner"></th><th>A</th><th>B</th><th>C</th></tr></thead>
           <tbody>
-            <tr><th>(1)</th><td>田中 7、木村 1</td><td>8</td></tr>
-            <tr><th>(2)</th><td>鈴木</td><td>5</td></tr>
-            <tr><th>(3)</th><td>高橋</td><td>6</td></tr>
-            <tr><th>(4)</th><td>山本</td><td>4</td></tr>
-            <tr><th>(5)</th><td>渡辺 5、井上 3</td><td>8</td></tr>
-            <tr><th>(6)</th><td>中村</td><td>2</td></tr>
-            <tr><th>(7)</th><td>小林</td><td>2</td></tr>
-            <tr><th>(8)</th><td>加藤</td><td>4</td></tr>
-            <tr><th>(9)</th><td>吉田</td><td>1</td></tr>
-            <tr><th>(10)</th><td>山田</td><td>1</td></tr>
-            <tr><th>(11)</th><td>清水</td><td>1</td></tr>
-            <tr class="total-row"><th colspan="2">合計</th><td>42</td></tr>
+            <tr><th scope="row">1</th><td class="field-name">レベル</td><td class="field-name">種類</td><td class="field-name">数</td></tr>
+            <tr><th scope="row">2</th><td>(1)</td><td>田中 7、木村 1</td><td>8</td></tr>
+            <tr><th scope="row">3</th><td>(2)</td><td>鈴木</td><td>5</td></tr>
+            <tr><th scope="row">4</th><td>(3)</td><td>高橋</td><td>6</td></tr>
+            <tr><th scope="row">5</th><td>(4)</td><td>山本</td><td>4</td></tr>
+            <tr><th scope="row">6</th><td>(5)</td><td>渡辺 5、井上 3</td><td>8</td></tr>
+            <tr><th scope="row">7</th><td>(6)</td><td>中村</td><td>2</td></tr>
+            <tr><th scope="row">8</th><td>(7)</td><td>小林</td><td>2</td></tr>
+            <tr><th scope="row">9</th><td>(8)</td><td>加藤</td><td>4</td></tr>
+            <tr><th scope="row">10</th><td>(9)</td><td>吉田</td><td>1</td></tr>
+            <tr><th scope="row">11</th><td>(10)</td><td>山田</td><td>1</td></tr>
+            <tr><th scope="row">12</th><td>(11)</td><td>清水</td><td>1</td></tr>
+            <tr class="total-row"><th scope="row">13</th><td colspan="2">合計</td><td>42</td></tr>
           </tbody>
         </table>
         <p class="hint">保留 (100) は9件、補充は9件、照会は1件です。</p>
       </section>
 
-      <section id="work-view" class="sheet-view work-view" hidden>
-        <div class="status-row">
-          <span>プロジェクト進捗 - 週次レビュー</span>
-          <span class="counter"><span>更新</span><b>今日</b></span>
-        </div>
-        <div class="sheet-scroll">
-          <table class="work-table" aria-label="プロジェクト進捗一覧">
-            <thead><tr><th></th><th>プロジェクト</th><th>担当者</th><th>状況</th><th>進捗率</th><th>期限</th></tr></thead>
-            <tbody>
-              <tr><th>1</th><td>四半期レポート</td><td>営業企画</td><td>進行中</td><td>78%</td><td>12/18</td></tr>
-              <tr><th>2</th><td>顧客データ整理</td><td>業務推進</td><td>確認中</td><td>64%</td><td>12/20</td></tr>
-              <tr><th>3</th><td>システム更新</td><td>情報システム</td><td>進行中</td><td>52%</td><td>12/23</td></tr>
-              <tr><th>4</th><td>月次報告資料</td><td>営業企画</td><td>完了</td><td>100%</td><td>12/11</td></tr>
-              <tr><th>5</th><td>運用マニュアル</td><td>業務推進</td><td>確認中</td><td>83%</td><td>12/25</td></tr>
-              <tr><th>6</th><td>定例会議準備</td><td>総務</td><td>進行中</td><td>36%</td><td>12/16</td></tr>
-              <tr><th>7</th><td>社内アンケート</td><td>人事</td><td>完了</td><td>100%</td><td>12/10</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="hint">現在のシート: プロジェクト進捗</p>
-      </section>
     </main>
 
     <footer class="sheet-footer">

@@ -36,9 +36,7 @@
   const nameBox = document.querySelector("#name-box");
   const formulaBox = document.querySelector("#formula-box");
   const gameView = document.querySelector("#game-view");
-  const workView = document.querySelector("#work-view");
   const guideView = document.querySelector("#guide-view");
-  const disguiseButton = document.querySelector("#disguise-button");
   const gameSheetButton = document.querySelector("#game-sheet");
   const guideSheetButton = document.querySelector("#guide-sheet");
   const heroButton = document.querySelector("#hero-levelup");
@@ -51,7 +49,6 @@
   let player;
   let started;
   let finished;
-  let masked = false;
   let flagMode = false;
   let seconds = 0;
   let timerId;
@@ -112,7 +109,8 @@
       "aria-label",
       `昇級: 佐藤 (${player.level})。必要実績 ${required}`,
     );
-    heroButton.disabled = finished || masked || player.experience < required;
+    heroButton.hidden = finished || player.experience < required;
+    heroButton.disabled = finished || player.experience < required;
     healthElement.textContent = `${player.hp}/${player.maxHp}`;
     experienceElement.textContent = `${player.experience}/${required}`;
   }
@@ -200,7 +198,7 @@
     updateClues();
     started = true;
     timerId = setInterval(() => {
-      if (!masked && !finished) {
+      if (!finished) {
         seconds += 1;
         updateTimer();
       }
@@ -359,7 +357,7 @@
 
   function levelUp() {
     const required = experienceRequired();
-    if (finished || masked || player.experience < required) return;
+    if (finished || player.experience < required) return;
     player.experience -= required;
     player.level += 1;
     player.maxHp = maxHealth(player.level);
@@ -479,7 +477,7 @@
   }
 
   function reveal(cell) {
-    if (finished || masked) return;
+    if (finished) return;
     if (cell.flagged && !cell.boss) return;
     if (!started) placeContents(cell);
     setSelectedCell(cell);
@@ -535,7 +533,7 @@
   }
 
   function toggleFlag(cell) {
-    if (finished || masked || cell.revealed || cell.boss || cell.item === "orb") return;
+    if (finished || cell.revealed || cell.boss || cell.item === "orb") return;
     if (!cell.flagged && cells.filter((item) => item.flagged).length >= trapCount) return;
     cell.flagged = !cell.flagged;
     const remaining = trapCount - cells.filter((item) => item.flagged).length;
@@ -546,20 +544,17 @@
   }
 
   function toggleFlagMode() {
-    if (finished || masked) return;
+    if (finished) return;
     flagMode = !flagMode;
     flagModeButton.setAttribute("aria-pressed", String(flagMode));
     flagModeButton.textContent = `マーク: ${flagMode ? "ON" : "OFF"}`;
   }
 
   function showView(view) {
-    masked = view === "work";
     gameView.hidden = view !== "game";
     guideView.hidden = view !== "guide";
-    workView.hidden = view !== "work";
     gameSheetButton.classList.toggle("active", view === "game");
     guideSheetButton.classList.toggle("active", view === "guide");
-    disguiseButton.textContent = masked ? "管理表に戻る" : "業務画面";
     updatePlayer();
   }
 
@@ -568,6 +563,5 @@
   flagModeButton.addEventListener("click", toggleFlagMode);
   gameSheetButton.addEventListener("click", () => showView("game"));
   guideSheetButton.addEventListener("click", () => showView("guide"));
-  disguiseButton.addEventListener("click", () => showView(masked ? "game" : "work"));
   makeBoard();
 })();
