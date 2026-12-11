@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#185c37">
-    <meta name="description" content="表計算ソフト風の画面で遊ぶ、文字ベースのマインスイーパーRPG。">
-    <title>ドラゴンスイーパー.xlsx - Excel</title>
+    <meta name="description" content="表計算画面の案件管理表。">
+    <title>案件管理表.xlsx - Excel</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="./style.css">
     <script src="./game.js" defer></script>
@@ -13,7 +13,7 @@
   <body>
     <header class="titlebar">
       <a class="excel-mark" href="#" aria-label="Excel">X</a>
-      <span class="file-name">ドラゴンスイーパー.xlsx</span>
+      <span class="file-name">案件管理表.xlsx</span>
       <span class="save-state"><span class="save-dot"></span> すべて保存済み</span>
       <span class="account">J</span>
     </header>
@@ -46,8 +46,8 @@
         <div class="ribbon-caption">数値</div>
       </div>
       <div class="ribbon-group game-tools">
-        <button id="new-game" type="button">探索を開始</button>
-        <button id="flag-mode" type="button" aria-pressed="false">旗モード: OFF</button>
+        <button id="new-game" type="button">新規作成</button>
+        <button id="flag-mode" type="button" aria-pressed="false">マーク: OFF</button>
       </div>
     </section>
 
@@ -60,60 +60,60 @@
     <main>
       <section id="game-view" class="sheet-view">
         <div class="status-row" aria-live="polite">
-          <span id="status">中央のドラゴンを討伐してください。数値は周囲の攻撃力合計です。</span>
+          <span id="status">中央の黒田 (13) の案件を処理してください。</span>
           <span class="counter"><span>経過</span><b id="timer">00:00</b></span>
-          <span class="counter"><span>旗</span><b id="flags">00</b></span>
+          <span class="counter"><span>マーク</span><b id="flags">00</b></span>
           <span class="counter"><span>記録</span><b id="best-time">--:--</b></span>
         </div>
         <div class="hero-row" aria-live="polite">
-          <button class="hero-name" id="hero-levelup" type="button" aria-label="ジョージ (1) を選択してレベルアップ">ジョージ (1)</button>
-          <span>HP <b id="health">5/5</b></span>
-          <span>経験値 <b id="experience">0/4</b></span>
-          <span id="battle-log">戦闘記録: 未発生</span>
+          <button class="hero-name" id="hero-levelup" type="button" aria-label="佐藤 (1) を選択して更新">佐藤 (1)</button>
+          <span>稼働 <b id="health">5/5</b></span>
+          <span>実績 <b id="experience">0/4</b></span>
+          <span id="battle-log">処理記録: 未発生</span>
         </div>
         <div class="sheet-scroll">
-          <table id="board" class="board" aria-label="ドラゴン探索盤"></table>
+          <table id="board" class="board" aria-label="案件管理表"></table>
         </div>
-        <p class="hint">数値は周囲の敵と罠の攻撃力合計です。Shiftキー、右クリック、または旗モードでマークします。</p>
-        <p class="hint">敵のレベル以上のHPで討伐可能。討伐時は同じ数のHPを消費し、経験値を獲得します。</p>
-        <p class="hint">必要経験値に達したらジョージを選択。経験値は持ち越され、レベルアップ時にHPが全回復します。</p>
-        <p class="hint">ハートは発見後に再度選択すると体力を全回復します。最初から見える青オーブは上下左右に各3マス、最大12マスを明らかにします。</p>
+        <p class="hint">数値は周囲の案件と保留の数値合計です。Shiftキー、右クリック、またはマークモードで印を付けます。</p>
+        <p class="hint">案件の数値以上の稼働で処理可能。処理時は同じ数の稼働を消費し、実績を獲得します。</p>
+        <p class="hint">必要実績に達したら佐藤を選択。実績は持ち越され、更新時に稼働が全回復します。</p>
+        <p class="hint">補充は確認後に再度選択すると稼働を全回復します。照会は上下左右に各3マス、最大12マスを確認します。</p>
       </section>
 
       <section id="guide-view" class="sheet-view guide-view" hidden>
-        <h1>遊び方</h1>
+        <h1>操作方法</h1>
         <table class="guide-table">
           <tbody>
-            <tr><th>目標</th><td>中央のドラゴン (13) を討伐します。</td></tr>
-            <tr><th>数値</th><td>周囲8マスに最初に配置された敵と罠のレベル合計です。討伐や罠変換後も変わりません。</td></tr>
-            <tr><th>敵</th><td>敵のレベル以上のHPがあれば討伐できます。敵と同じ数のHPを消費し、経験値を獲得します。</td></tr>
-            <tr><th>レベル</th><td>必要経験値に達したらジョージを選択します。余剰経験値は持ち越され、レベルアップ時にHPが全回復します。</td></tr>
-            <tr><th>ハート</th><td>発見後、もう一度選択するとHPが全回復します。</td></tr>
-            <tr><th>青オーブ</th><td>開始時から見えています。選択すると上下左右各3マス、最大12マスを明らかにします。</td></tr>
-            <tr><th>罠変換</th><td>レベル10の敵を倒すと出現します。選択すると全ての罠が見える経験値アイテムになり、それぞれ選択すると経験値3を獲得します。</td></tr>
-            <tr><th>マーク</th><td>Shiftキー、右クリック、または旗モードでマスをマークします。</td></tr>
+            <tr><th>目標</th><td>中央の黒田 (13) の案件を処理します。</td></tr>
+            <tr><th>数値</th><td>周囲8マスに最初に配置された案件と保留の数値合計です。処理後も変わりません。</td></tr>
+            <tr><th>案件</th><td>名前の後の数値以上の稼働があれば処理できます。同じ数の稼働を消費し、実績を獲得します。不足すると終了します。</td></tr>
+            <tr><th>更新</th><td>必要実績に達したら佐藤を選択します。余剰実績は持ち越され、更新時に稼働が全回復します。</td></tr>
+            <tr><th>補充</th><td>確認後、もう一度選択すると稼働が全回復します。</td></tr>
+            <tr><th>照会</th><td>開始時から表示されています。選択すると上下左右各3マス、最大12マスを確認します。</td></tr>
+            <tr><th>一括処理</th><td>山田 (10) の処理後に出現します。選択すると全ての保留が実績に変わり、それぞれ選択すると実績3を獲得します。</td></tr>
+            <tr><th>マーク</th><td>Shiftキー、右クリック、またはマークモードでマスに印を付けます。</td></tr>
           </tbody>
         </table>
 
-        <h2>敵の種類と数</h2>
+        <h2>案件の種類と数</h2>
         <table class="guide-table enemy-table">
           <thead><tr><th>レベル</th><th>種類</th><th>数</th></tr></thead>
           <tbody>
-            <tr><th>(1)</th><td>スケルトン、魔術師</td><td>8</td></tr>
-            <tr><th>(2)</th><td>コウモリ</td><td>5</td></tr>
-            <tr><th>(3)</th><td>剣士</td><td>6</td></tr>
-            <tr><th>(4)</th><td>リザード</td><td>4</td></tr>
-            <tr><th>(5)</th><td>スライム、魔眼</td><td>8</td></tr>
-            <tr><th>(6)</th><td>大蛇</td><td>2</td></tr>
-            <tr><th>(7)</th><td>サラマンダー</td><td>2</td></tr>
-            <tr><th>(8)</th><td>紫魔物</td><td>4</td></tr>
-            <tr><th>(9)</th><td>騎士</td><td>1</td></tr>
-            <tr><th>(10)</th><td>大剣士</td><td>1</td></tr>
-            <tr><th>(11)</th><td>ミミック</td><td>1</td></tr>
+            <tr><th>(1)</th><td>田中 7、木村 1</td><td>8</td></tr>
+            <tr><th>(2)</th><td>鈴木</td><td>5</td></tr>
+            <tr><th>(3)</th><td>高橋</td><td>6</td></tr>
+            <tr><th>(4)</th><td>山本</td><td>4</td></tr>
+            <tr><th>(5)</th><td>渡辺 5、井上 3</td><td>8</td></tr>
+            <tr><th>(6)</th><td>中村</td><td>2</td></tr>
+            <tr><th>(7)</th><td>小林</td><td>2</td></tr>
+            <tr><th>(8)</th><td>加藤</td><td>4</td></tr>
+            <tr><th>(9)</th><td>吉田</td><td>1</td></tr>
+            <tr><th>(10)</th><td>山田</td><td>1</td></tr>
+            <tr><th>(11)</th><td>清水</td><td>1</td></tr>
             <tr class="total-row"><th colspan="2">合計</th><td>42</td></tr>
           </tbody>
         </table>
-        <p class="hint">罠 (100) は9個、ハートは9個、青オーブは1個です。</p>
+        <p class="hint">保留 (100) は9件、補充は9件、照会は1件です。</p>
       </section>
 
       <section id="work-view" class="sheet-view work-view" hidden>
@@ -140,8 +140,8 @@
     </main>
 
     <footer class="sheet-footer">
-      <button class="sheet-tab active" id="game-sheet" type="button">探索盤</button>
-      <button class="sheet-tab" id="guide-sheet" type="button">遊び方・敵一覧</button>
+      <button class="sheet-tab active" id="game-sheet" type="button">管理表</button>
+      <button class="sheet-tab" id="guide-sheet" type="button">操作・一覧</button>
       <span class="footer-note">準備完了</span>
       <span class="zoom">−　100%　＋</span>
     </footer>
