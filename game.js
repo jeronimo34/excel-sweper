@@ -107,10 +107,10 @@
 
   function updatePlayer() {
     const required = experienceRequired();
-    heroButton.textContent = `佐藤 (${player.level})`;
+    heroButton.textContent = `昇級: 佐藤 (${player.level})`;
     heroButton.setAttribute(
       "aria-label",
-      `佐藤 (${player.level})。更新に必要な実績 ${required}`,
+      `昇級: 佐藤 (${player.level})。必要実績 ${required}`,
     );
     heroButton.disabled = finished || masked || player.experience < required;
     healthElement.textContent = `${player.hp}/${player.maxHp}`;
