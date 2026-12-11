@@ -261,7 +261,7 @@
             button.textContent = `${cell.enemy.name} (${cell.enemy.level})`;
           } else if (cell.item === "heart") {
             button.classList.add("heart");
-            button.textContent = "ハート";
+            button.textContent = cell.itemCollected ? "ハート\n使用済" : "ハート";
           } else if (cell.item === "orb") {
             button.classList.add("orb");
             button.textContent = "青オーブ";
@@ -298,7 +298,7 @@
     if (!cell.revealed) return `${position}: 未探索`;
     if (cell.trap) return `${position}: 罠 (99)`;
     if (cell.enemy) return `${position}: ${cell.enemy.name} (${cell.enemy.level})`;
-    if (cell.item === "heart") return `${position}: ハート`;
+    if (cell.item === "heart") return `${position}: ハート${cell.itemCollected ? " 使用済" : ""}`;
     if (cell.item === "orb") return `${position}: 青オーブ`;
     return `${position}: 周囲の攻撃力合計 ${cell.clue}`;
   }
@@ -424,12 +424,7 @@
     } else if (cell.boss) {
       revealBoss(cell);
     } else if (cell.item === "heart") {
-      player.hp = player.maxHp;
-      cell.itemCollected = true;
-      updatePlayer();
-      statusElement.textContent = "ハートを取得。HPが全回復しました。";
-      battleLogElement.textContent = "ハート。HP全回復。";
-      formulaBox.textContent = "ハートを取得。HP全回復";
+      statusElement.textContent = "ハートを発見。再度選択するとHPを全回復します。";
     } else if (cell.item === "orb") {
       cell.itemCollected = true;
       statusElement.textContent = "青オーブを取得。十字方向の12マスを探索します。";
@@ -464,11 +459,18 @@
     setSelectedCell(cell);
     if (cell.boss) revealBoss(cell);
     else if (!cell.revealed) exposeCell(cell);
+    else if (cell.item === "heart" && !cell.itemCollected) {
+      player.hp = player.maxHp;
+      cell.itemCollected = true;
+      updatePlayer();
+      statusElement.textContent = "ハートを使用。HPが全回復しました。";
+      battleLogElement.textContent = "ハート。HP全回復。";
+    }
     if (!finished) {
       if (cell.boss) formulaBox.textContent = `ドラゴン (${bossLevel})`;
       else if (cell.trap) formulaBox.textContent = "罠 (99)";
       else if (cell.enemy) formulaBox.textContent = `${cell.enemy.name} (${cell.enemy.level})`;
-      else if (cell.item === "heart") formulaBox.textContent = "ハート";
+      else if (cell.item === "heart") formulaBox.textContent = cell.itemCollected ? "ハート 使用済" : "ハート";
       else if (cell.item === "orb") formulaBox.textContent = "青オーブ";
       else formulaBox.textContent = `周囲の攻撃力合計: ${cell.clue}`;
     }
