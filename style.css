@@ -80,16 +80,12 @@ button { cursor: pointer; }
 .formula-box { flex: 1; padding: 0 9px; white-space: nowrap; overflow: hidden; }
 main { min-height: calc(100vh - 250px); }
 .sheet-view { padding: 9px 14px 10px; }
-.status-row { min-height: 32px; display: flex; align-items: center; gap: 22px; color: #545454; }
-.status-row > span:first-child { flex: 1; }
-.counter { display: inline-flex; gap: 6px; white-space: nowrap; }
-.counter b { color: #303030; font-weight: 500; font-variant-numeric: tabular-nums; }
 .hero-row { min-height: 31px; display: flex; align-items: center; flex-wrap: wrap; gap: 7px 20px; margin-bottom: 5px; padding: 4px 8px; color: #4b4b4b; background: #f7f7f7; border: 1px solid #e1e1e1; }
 .hero-row b { color: #242424; font-weight: 600; font-variant-numeric: tabular-nums; }
 .hero-name { padding: 2px 6px; color: #185c37; border: 1px solid transparent; background: transparent; font-weight: 600; }
 .hero-name:enabled { border-color: #c9d9ce; background: #fff; }
 .hero-name:disabled { cursor: default; }
-#battle-log { margin-left: auto; }
+#status { flex-basis: 100%; }
 .sheet-scroll { width: 100%; overflow: auto; border: 1px solid #d3d3d3; }
 .board { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .board th, .board td { width: auto; min-width: 0; height: 42px; padding: 0; text-align: center; border: 1px solid #d8d8d8; }
@@ -147,10 +143,8 @@ main { min-height: calc(100vh - 250px); }
   .game-tools button { font-size: 11px; padding: 0 6px; }
   main { min-height: 0; }
   .sheet-view { padding: 8px 7px; }
-  .status-row { flex-wrap: wrap; gap: 3px 9px; font-size: 11px; }
-  .status-row > span:first-child { flex-basis: 100%; min-width: 0; }
   .hero-row { gap: 6px 12px; }
-  #battle-log { flex-basis: 100%; margin-left: 0; }
+  #status { font-size: 11px; }
   .game-tools { gap: 5px; }
   #game-view > .hint { display: none; }
   #game-view .sheet-scroll { overflow: hidden; }
@@ -174,8 +168,5 @@ main { min-height: calc(100vh - 250px); }
   .tabs { height: 32px; }
   .ribbon { min-height: 42px; }
   .sheet-view { padding-top: 4px; padding-bottom: 4px; }
-  .status-row { flex-wrap: nowrap; }
-  .status-row > span:first-child { flex-basis: 0; }
-  #battle-log { flex-basis: auto; margin-left: auto; }
   .board th, .board td { height: clamp(11px, calc((100dvh - 200px) / 14), 30px); font-size: 9px; line-height: 1; }
 }

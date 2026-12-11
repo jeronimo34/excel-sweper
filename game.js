@@ -31,15 +31,11 @@
   const level15ExperienceRequired = 34;
   const boardElement = document.querySelector("#board");
   const statusElement = document.querySelector("#status");
-  const timerElement = document.querySelector("#timer");
-  const flagsElement = document.querySelector("#flags");
-  const bestElement = document.querySelector("#best-time");
   const nameBox = document.querySelector("#name-box");
   const formulaBox = document.querySelector("#formula-box");
   const heroButton = document.querySelector("#hero-levelup");
   const healthElement = document.querySelector("#health");
   const experienceElement = document.querySelector("#experience");
-  const battleLogElement = document.querySelector("#battle-log");
   const flagModeButton = document.querySelector("#flag-mode");
   const markMenuElement = document.querySelector("#mark-menu");
   const markMenuTitleElement = document.querySelector("#mark-menu-title");
@@ -50,8 +46,6 @@
   let started;
   let finished;
   let flagMode = false;
-  let seconds = 0;
-  let timerId;
   let selectedMark = "tagosaku";
   let markMenuCell = null;
 
@@ -69,18 +63,6 @@
     }
     return result;
   };
-
-  function formatTime(value) {
-    return `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
-  }
-
-  function updateTimer() {
-    timerElement.textContent = formatTime(seconds);
-  }
-
-  function updateMarkCount() {
-    flagsElement.textContent = String(cells.filter((cell) => cell.mark).length).padStart(2, "0");
-  }
 
   function markerText(mark) {
     if (mark === "tagosaku") return "田吾作";
@@ -163,22 +145,6 @@
     return earlyLevels[level - 1]?.maxHp ?? 7 + Math.floor((level - 4) / 2);
   }
 
-  function getBestTime() {
-    try {
-      const value = localStorage.getItem("dragon-sweeper-best-10x13");
-      const saved = Number(value);
-      return value !== null && Number.isFinite(saved) && saved >= 0 ? saved : null;
-    } catch (error) {
-      console.warn("最短記録を読み込めませんでした。", error);
-      return null;
-    }
-  }
-
-  function updateBestTime() {
-    const best = getBestTime();
-    bestElement.textContent = best === null ? "--:--" : formatTime(best);
-  }
-
   function updatePlayer() {
     const required = experienceRequired();
     heroButton.textContent = `昇級: 佐藤 (${player.level})`;
@@ -225,16 +191,10 @@
     flagModeButton.textContent = "マーク: OFF";
     selectedMark = "tagosaku";
     closeMarkMenu();
-    seconds = 0;
-    clearInterval(timerId);
-    updateTimer();
     updatePlayer();
-    updateMarkCount();
     statusElement.textContent = "中央の黒田 (13) の案件を処理してください。";
-    battleLogElement.textContent = "処理記録: 未発生";
     nameBox.textContent = "A1";
     formulaBox.textContent = "セルを選択してください";
-    updateBestTime();
     renderBoard();
   }
 
@@ -277,12 +237,6 @@
     }
     updateClues();
     started = true;
-    timerId = setInterval(() => {
-      if (!finished) {
-        seconds += 1;
-        updateTimer();
-      }
-    }, 1000);
   }
 
   function updateClues() {
@@ -414,12 +368,10 @@
 
   function gameOver(message) {
     finished = true;
-    clearInterval(timerId);
     player.hp = 0;
     updatePlayer();
     statusElement.textContent = message;
     formulaBox.textContent = "処理終了";
-    battleLogElement.textContent = "処理記録: 対応終了";
     for (const cell of cells) {
       if (cell.trap || cell.enemy || cell.boss) cell.revealed = true;
     }
@@ -427,18 +379,8 @@
 
   function finishGame() {
     finished = true;
-    clearInterval(timerId);
-    statusElement.textContent = `${bossName} (${bossLevel}) の案件を処理。作業が完了しました。`;
+    statusElement.textContent = `${bossName} (${bossLevel}) の案件を処理。稼働 -${bossLevel}。作業が完了しました。`;
     formulaBox.textContent = "作業完了";
-    const best = getBestTime();
-    if (best === null || seconds < best) {
-      try {
-        localStorage.setItem("dragon-sweeper-best-10x13", String(seconds));
-      } catch (error) {
-        console.warn("最短記録を保存できませんでした。", error);
-      }
-      updateBestTime();
-    }
     updatePlayer();
   }
 
@@ -450,7 +392,6 @@
     player.maxHp = maxHealth(player.level);
     player.hp = player.maxHp;
     statusElement.textContent = `佐藤 (${player.level}) に更新。稼働が全回復しました。`;
-    battleLogElement.textContent = `更新。次の必要実績 ${experienceRequired()}。`;
     formulaBox.textContent = `佐藤 (${player.level})。稼働全回復`;
     updatePlayer();
   }
@@ -479,12 +420,10 @@
       dropCell.mark = null;
       dropCell.item = "trap-converter";
       dropCell.revealed = true;
-      updateMarkCount();
     }
     updateClues();
     updatePlayer();
     statusElement.textContent = `${name} (${level}) の案件を処理。稼働 -${level}。再度選択すると実績を受領します。`;
-    battleLogElement.textContent = `${name} (${level})。稼働 -${level}。実績 ${level} は未受領。`;
     if (level === 10) statusElement.textContent += " 田吾作が出現しました。";
     formulaBox.textContent = `案件処理。稼働 -${level}。実績受領待ち`;
     if (player.hp === 0) {
@@ -503,7 +442,6 @@
     updateClues();
     updatePlayer();
     statusElement.textContent = `田吾作を処理。稼働が${trapLevel}減少しました。`;
-    battleLogElement.textContent = `田吾作 (${trapLevel})。稼働 -${trapLevel}。`;
     formulaBox.textContent = `田吾作。稼働 -${trapLevel}`;
     if (player.hp === 0) statusElement.textContent += " 更新または補充が必要です。";
     cell.revealed = true;
@@ -517,7 +455,6 @@
     player.hp -= bossLevel;
     cell.bossDefeated = true;
     updatePlayer();
-    battleLogElement.textContent = `${bossName} (${bossLevel}) の案件を処理。稼働 -${bossLevel}。`;
     finishGame();
   }
 
@@ -535,9 +472,7 @@
       target.mark = null;
       exposeCell(target, true);
     }
-    updateMarkCount();
     statusElement.textContent = "照会を実施。中心を含む13マスを確認しました。";
-    battleLogElement.textContent = "照会。中心を含む13マスを確認。";
   }
 
   function exposeCell(cell, fromOrb = false) {
@@ -594,13 +529,11 @@
       cell.item = null;
       updatePlayer();
       statusElement.textContent = "補充を使用。稼働が全回復しました。";
-      battleLogElement.textContent = "補充。稼働全回復。";
     } else if (cell.enemyReward && !cell.enemyReward.claimed) {
       cell.enemyReward.claimed = true;
       player.experience += cell.enemyReward.level;
       updatePlayer();
       statusElement.textContent = `${cell.enemyReward.name} (${cell.enemyReward.level}) の実績を受領。実績 +${cell.enemyReward.level}。`;
-      battleLogElement.textContent = `実績受領。実績 +${cell.enemyReward.level}。`;
     } else if (cell.item === "trap-converter" && !cell.itemCollected) {
       cell.itemCollected = true;
       for (const target of cells) {
@@ -612,16 +545,13 @@
         target.mark = null;
       }
       updateClues();
-      updateMarkCount();
       cell.item = null;
-      statusElement.textContent = "田吾作を確認し、全て賞与に変換しました。";
-      battleLogElement.textContent = "田吾作使用。各マスの賞与 +3。";
+      statusElement.textContent = "田吾作を確認し、全て実績3の賞与に変換しました。";
     } else if (cell.item === "experience" && !cell.itemCollected) {
       cell.itemCollected = true;
       player.experience += 3;
       updatePlayer();
       statusElement.textContent = "賞与を受領。実績 +3。";
-      battleLogElement.textContent = "賞与受領。実績 +3。";
     }
     if (!finished) {
       if (cell.boss) formulaBox.textContent = `${bossName} (${bossLevel})`;
@@ -644,7 +574,6 @@
       selectedMark = mark;
       cell.mark = cell.mark === mark ? null : mark;
     }
-    updateMarkCount();
     setSelectedCell(cell);
     formulaBox.textContent = cell.mark ? `${markerLabel(cell.mark)}をマーク` : "マークを解除";
     renderBoard();
