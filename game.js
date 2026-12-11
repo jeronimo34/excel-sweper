@@ -257,7 +257,7 @@
             button.textContent = `保留(${trapLevel})`;
           } else if (cell.item === "trap-converter") {
             button.classList.add("item");
-            button.textContent = cell.itemCollected ? "処理済" : "一括";
+            button.textContent = cell.itemCollected ? "使用済" : "田吾作";
           } else if (cell.item === "experience") {
             button.classList.add("item");
             button.textContent = cell.itemCollected ? "計上済" : "実績(3)";
@@ -304,7 +304,7 @@
     if (cell.item === "orb" && !cell.revealed) return `${position}: 照会`;
     if (!cell.revealed) return `${position}: 未確認`;
     if (cell.trap) return `${position}: 保留 (${trapLevel})`;
-    if (cell.item === "trap-converter") return `${position}: 一括処理${cell.itemCollected ? " 使用済" : ""}`;
+    if (cell.item === "trap-converter") return `${position}: 田吾作${cell.itemCollected ? " 使用済" : ""}`;
     if (cell.item === "experience") return `${position}: 実績 3${cell.itemCollected ? " 計上済" : ""}`;
     if (cell.enemy) return `${position}: ${cell.enemy.name} (${cell.enemy.level})`;
     if (cell.item === "heart") return `${position}: 補充${cell.itemCollected ? " 使用済" : ""}`;
@@ -374,7 +374,7 @@
     updatePlayer();
     statusElement.textContent = `${name} (${level}) の案件を処理。稼働と実績が更新されました。`;
     battleLogElement.textContent = `${name} (${level})。稼働 -${level}、実績 +${level}。`;
-    if (level === 10) statusElement.textContent += " 一括処理を再度選択すると使用します。";
+    if (level === 10) statusElement.textContent += " 田吾作を再度選択すると使用します。";
     formulaBox.textContent = `案件処理。稼働 -${level}、実績 +${level}`;
     if (player.hp === 0) {
       statusElement.textContent += " 更新または補充が必要です。";
@@ -491,7 +491,7 @@
       }
       flagsElement.textContent = String(trapCount - cells.filter((item) => item.flagged).length).padStart(2, "0");
       statusElement.textContent = "保留案件を確認し、実績に変換しました。";
-      battleLogElement.textContent = "一括処理。各マスの実績 +3。";
+      battleLogElement.textContent = "田吾作。各マスの実績 +3。";
     } else if (cell.item === "experience" && !cell.itemCollected) {
       cell.itemCollected = true;
       player.experience += 3;
@@ -502,7 +502,7 @@
     if (!finished) {
       if (cell.boss) formulaBox.textContent = `${bossName} (${bossLevel})`;
       else if (cell.trap) formulaBox.textContent = `保留 (${trapLevel})`;
-      else if (cell.item === "trap-converter") formulaBox.textContent = cell.itemCollected ? "一括処理 使用済" : "一括処理";
+      else if (cell.item === "trap-converter") formulaBox.textContent = cell.itemCollected ? "田吾作 使用済" : "田吾作";
       else if (cell.item === "experience") formulaBox.textContent = cell.itemCollected ? "実績 計上済" : "実績 (+3)";
       else if (cell.enemy) formulaBox.textContent = `${cell.enemy.name} (${cell.enemy.level})`;
       else if (cell.item === "heart") formulaBox.textContent = cell.itemCollected ? "補充 使用済" : "補充";
