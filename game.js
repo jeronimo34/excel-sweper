@@ -31,6 +31,10 @@
   const level15ExperienceRequired = 34;
   const boardElement = document.querySelector("#board");
   const statusElement = document.querySelector("#status");
+  const gameView = document.querySelector("#game-view");
+  const guideView = document.querySelector("#guide-view");
+  const gameSheetButton = document.querySelector("#game-sheet");
+  const guideSheetButton = document.querySelector("#guide-sheet");
   const nameBox = document.querySelector("#name-box");
   const formulaBox = document.querySelector("#formula-box");
   const heroButton = document.querySelector("#hero-levelup");
@@ -587,6 +591,17 @@
     if (!flagMode) closeMarkMenu();
   }
 
+  function showView(view) {
+    const showGame = view === "game";
+    gameView.hidden = !showGame;
+    guideView.hidden = showGame;
+    gameSheetButton.classList.toggle("active", showGame);
+    gameSheetButton.setAttribute("aria-selected", String(showGame));
+    guideSheetButton.classList.toggle("active", !showGame);
+    guideSheetButton.setAttribute("aria-selected", String(!showGame));
+    closeMarkMenu();
+  }
+
   markMenuElement.addEventListener("click", (event) => {
     event.stopPropagation();
   });
@@ -605,6 +620,8 @@
   document.querySelector("#new-game").addEventListener("click", makeBoard);
   heroButton.addEventListener("click", levelUp);
   flagModeButton.addEventListener("click", toggleFlagMode);
+  gameSheetButton.addEventListener("click", () => showView("game"));
+  guideSheetButton.addEventListener("click", () => showView("guide"));
   createMarkMenu();
   makeBoard();
 })();

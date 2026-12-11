@@ -85,8 +85,8 @@ main { min-height: calc(100vh - 250px); }
 .hero-name { padding: 2px 6px; color: #185c37; border: 1px solid transparent; background: transparent; font-weight: 600; }
 .hero-name:enabled { border-color: #c9d9ce; background: #fff; }
 .hero-name:disabled { cursor: default; }
-#status { flex-basis: 100%; }
 .sheet-scroll { width: 100%; overflow: auto; border: 1px solid #d3d3d3; }
+.game-status { min-height: 28px; margin: 0; padding: 6px 9px; color: #545454; background: #f7f7f7; border: 1px solid #e1e1e1; border-top: 0; font-size: 12px; }
 .board { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .board th, .board td { width: auto; min-width: 0; height: 42px; padding: 0; text-align: center; border: 1px solid #d8d8d8; }
 .board thead th, .board tbody th { color: #686868; background: #f3f3f3; font-size: 11px; font-weight: 400; }
@@ -111,10 +111,6 @@ main { min-height: calc(100vh - 250px); }
 .board .pending-experience { font-size: 9px; line-height: 1; white-space: normal; overflow-wrap: anywhere; }
 .board .number { color: #444; font-variant-numeric: tabular-nums; }
 .hint { margin: 7px 2px 0; color: #717171; font-size: 11px; }
-.guide-details { margin-top: 14px; }
-.guide-details > summary { padding: 8px 10px; border: 1px solid #d8d8d8; background: #f3f5f3; color: #333; cursor: pointer; font-weight: 500; }
-.guide-details[open] > summary { border-bottom-color: #e3e3e3; }
-.guide-content { padding: 8px 10px; border: 1px solid #d8d8d8; border-top: 0; }
 .guide-view h1, .guide-view h2 { margin: 5px 0 8px; color: #333; font-size: 16px; font-weight: 600; }
 .guide-view h2 { margin-top: 20px; }
 .guide-table { width: min(100%, 920px); border-collapse: collapse; table-layout: fixed; }
@@ -144,7 +140,7 @@ main { min-height: calc(100vh - 250px); }
   main { min-height: 0; }
   .sheet-view { padding: 8px 7px; }
   .hero-row { gap: 6px 12px; }
-  #status { font-size: 11px; }
+  .game-status { font-size: 11px; }
   .game-tools { gap: 5px; }
   #game-view > .hint { display: none; }
   #game-view .sheet-scroll { overflow: hidden; }
