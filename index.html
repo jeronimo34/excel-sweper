@@ -80,6 +80,41 @@
         <p class="hint">ハートは発見後に再度選択すると体力を全回復します。青オーブは上下左右に各3マス、最大12マスを明らかにします。</p>
       </section>
 
+      <section id="guide-view" class="sheet-view guide-view" hidden>
+        <h1>遊び方</h1>
+        <table class="guide-table">
+          <tbody>
+            <tr><th>目標</th><td>中央のドラゴン (13) を討伐します。</td></tr>
+            <tr><th>数値</th><td>周囲8マスにいる敵と罠のレベル合計です。</td></tr>
+            <tr><th>敵</th><td>敵のレベル以上のHPがあれば討伐できます。敵と同じ数のHPを消費し、経験値を獲得します。</td></tr>
+            <tr><th>レベル</th><td>必要経験値に達したらジョージを選択します。余剰経験値は持ち越され、レベルアップ時にHPが全回復します。</td></tr>
+            <tr><th>ハート</th><td>発見後、もう一度選択するとHPが全回復します。</td></tr>
+            <tr><th>青オーブ</th><td>取得時に上下左右各3マス、最大12マスを明らかにします。</td></tr>
+            <tr><th>マーク</th><td>Shiftキー、右クリック、または旗モードでマスをマークします。</td></tr>
+          </tbody>
+        </table>
+
+        <h2>敵の種類と数</h2>
+        <table class="guide-table enemy-table">
+          <thead><tr><th>レベル</th><th>種類</th><th>数</th></tr></thead>
+          <tbody>
+            <tr><th>(1)</th><td>スケルトン、魔術師</td><td>8</td></tr>
+            <tr><th>(2)</th><td>コウモリ</td><td>5</td></tr>
+            <tr><th>(3)</th><td>剣士</td><td>6</td></tr>
+            <tr><th>(4)</th><td>リザード</td><td>4</td></tr>
+            <tr><th>(5)</th><td>スライム、魔眼</td><td>8</td></tr>
+            <tr><th>(6)</th><td>大蛇</td><td>2</td></tr>
+            <tr><th>(7)</th><td>サラマンダー</td><td>2</td></tr>
+            <tr><th>(8)</th><td>紫魔物</td><td>4</td></tr>
+            <tr><th>(9)</th><td>騎士</td><td>1</td></tr>
+            <tr><th>(10)</th><td>大剣士</td><td>1</td></tr>
+            <tr><th>(11)</th><td>ミミック</td><td>1</td></tr>
+            <tr class="total-row"><th colspan="2">合計</th><td>42</td></tr>
+          </tbody>
+        </table>
+        <p class="hint">罠 (100) は9個、ハートは9個、青オーブは1個です。</p>
+      </section>
+
       <section id="work-view" class="sheet-view work-view" hidden>
         <div class="status-row">
           <span>プロジェクト進捗 - 週次レビュー</span>
@@ -104,9 +139,8 @@
     </main>
 
     <footer class="sheet-footer">
-      <button class="sheet-nav" type="button" aria-label="前のシート">‹</button>
-      <button class="sheet-tab active" id="sheet-name" type="button">討伐記録</button>
-      <button class="add-sheet" type="button" aria-label="シートを追加">＋</button>
+      <button class="sheet-tab active" id="game-sheet" type="button">探索盤</button>
+      <button class="sheet-tab" id="guide-sheet" type="button">遊び方・敵一覧</button>
       <span class="footer-note">準備完了</span>
       <span class="zoom">−　100%　＋</span>
     </footer>

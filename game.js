@@ -5,19 +5,19 @@
   const heartCount = 9;
   const orbCount = 1;
   const enemyTypes = [
-    { name: "スケルトン", level: 1, count: 7 },
-    { name: "コウモリ", level: 2, count: 5 },
-    { name: "剣士", level: 3, count: 6 },
-    { name: "リザード", level: 4, count: 4 },
-    { name: "スライム", level: 5, count: 5 },
-    { name: "大蛇", level: 6, count: 2 },
-    { name: "サラマンダー", level: 7, count: 2 },
-    { name: "紫魔物", level: 8, count: 4 },
-    { name: "騎士", level: 9, count: 1 },
-    { name: "大剣士", level: 10, count: 1 },
-    { name: "魔眼", level: 5, count: 3 },
-    { name: "魔術師", level: 1, count: 1 },
-    { name: "ミミック", level: 11, count: 1 },
+    { name: "スケルトン", symbol: "骨", level: 1, count: 7 },
+    { name: "コウモリ", symbol: "蝙", level: 2, count: 5 },
+    { name: "剣士", symbol: "剣", level: 3, count: 6 },
+    { name: "リザード", symbol: "蜥", level: 4, count: 4 },
+    { name: "スライム", symbol: "粘", level: 5, count: 5 },
+    { name: "大蛇", symbol: "蛇", level: 6, count: 2 },
+    { name: "サラマンダー", symbol: "火", level: 7, count: 2 },
+    { name: "紫魔物", symbol: "紫", level: 8, count: 4 },
+    { name: "騎士", symbol: "騎", level: 9, count: 1 },
+    { name: "大剣士", symbol: "剣", level: 10, count: 1 },
+    { name: "魔眼", symbol: "眼", level: 5, count: 3 },
+    { name: "魔術師", symbol: "術", level: 1, count: 1 },
+    { name: "ミミック", symbol: "宝", level: 11, count: 1 },
   ];
   const bossLevel = 13;
   const trapLevel = 100;
@@ -37,8 +37,10 @@
   const formulaBox = document.querySelector("#formula-box");
   const gameView = document.querySelector("#game-view");
   const workView = document.querySelector("#work-view");
+  const guideView = document.querySelector("#guide-view");
   const disguiseButton = document.querySelector("#disguise-button");
-  const sheetName = document.querySelector("#sheet-name");
+  const gameSheetButton = document.querySelector("#game-sheet");
+  const guideSheetButton = document.querySelector("#guide-sheet");
   const heroButton = document.querySelector("#hero-levelup");
   const healthElement = document.querySelector("#health");
   const experienceElement = document.querySelector("#experience");
@@ -179,7 +181,7 @@
     for (const type of enemyTypes) {
       for (let i = 0; i < type.count; i += 1) {
         const cell = candidates[cursor];
-        cell.enemy = { name: type.name, level: type.level, defeated: false };
+        cell.enemy = { name: type.name, symbol: type.symbol, level: type.level, defeated: false };
         cell.power = type.level;
         cursor += 1;
       }
@@ -242,16 +244,16 @@
         button.setAttribute("aria-label", cellLabel(cell, row, column));
         if (cell.boss) {
           button.classList.add("revealed", "boss");
-          button.textContent = cell.bossDefeated ? "ドラゴン\n討伐" : `ドラゴン (${bossLevel})`;
+          button.textContent = cell.bossDefeated ? "討伐" : `龍(${bossLevel})`;
         } else if (cell.revealed) {
           button.classList.add("revealed");
           if (cell.trap) {
             button.classList.add("trap");
-            button.textContent = `罠 (${trapLevel})`;
+            button.textContent = `罠(${trapLevel})`;
           } else if (cell.enemy) {
             button.classList.add("enemy");
             if (cell.enemy.defeated) button.classList.add("defeated");
-            button.textContent = `${cell.enemy.name} (${cell.enemy.level})`;
+            button.textContent = `${cell.enemy.symbol}(${cell.enemy.level})`;
           } else if (cell.item === "heart") {
             button.classList.add("heart");
             button.textContent = cell.itemCollected ? "ハート\n使用済" : "ハート";
@@ -488,18 +490,22 @@
     flagModeButton.textContent = `旗モード: ${flagMode ? "ON" : "OFF"}`;
   }
 
-  function toggleWorkView() {
-    masked = !masked;
-    gameView.hidden = masked;
-    workView.hidden = !masked;
+  function showView(view) {
+    masked = view === "work";
+    gameView.hidden = view !== "game";
+    guideView.hidden = view !== "guide";
+    workView.hidden = view !== "work";
+    gameSheetButton.classList.toggle("active", view === "game");
+    guideSheetButton.classList.toggle("active", view === "guide");
     disguiseButton.textContent = masked ? "探索に戻る" : "業務画面";
-    sheetName.textContent = masked ? "プロジェクト進捗" : "討伐記録";
     updatePlayer();
   }
 
   document.querySelector("#new-game").addEventListener("click", makeBoard);
   heroButton.addEventListener("click", levelUp);
   flagModeButton.addEventListener("click", toggleFlagMode);
-  disguiseButton.addEventListener("click", toggleWorkView);
+  gameSheetButton.addEventListener("click", () => showView("game"));
+  guideSheetButton.addEventListener("click", () => showView("guide"));
+  disguiseButton.addEventListener("click", () => showView(masked ? "game" : "work"));
   makeBoard();
 })();
