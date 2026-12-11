@@ -3,7 +3,6 @@
   const rows = 10;
   const trapCount = 9;
   const heartCount = 9;
-  const orbCount = 1;
   const enemyTypes = [
     { name: "スケルトン", symbol: "骨", level: 1, count: 7 },
     { name: "コウモリ", symbol: "蝙", level: 2, count: 5 },
@@ -135,6 +134,8 @@
     const boss = cells[indexOf(Math.floor(rows / 2), Math.floor(columns / 2))];
     boss.boss = true;
     boss.power = bossLevel;
+    const orbCandidates = cells.filter((cell) => !cell.boss);
+    orbCandidates[Math.floor(Math.random() * orbCandidates.length)].item = "orb";
     started = false;
     finished = false;
     flagMode = false;
@@ -169,7 +170,7 @@
       ...neighbors(firstRow, firstColumn).map((cell) => cell.id),
     ]);
     const candidates = shuffle(cells.filter(
-      (cell) => !cell.boss && !safeStart.has(cell.id),
+      (cell) => !cell.boss && cell.item !== "orb" && !safeStart.has(cell.id),
     ));
     let cursor = 0;
     for (let i = 0; i < trapCount; i += 1) {
@@ -190,11 +191,6 @@
       candidates[cursor].item = "heart";
       cursor += 1;
     }
-    for (let i = 0; i < orbCount; i += 1) {
-      candidates[cursor].item = "orb";
-      cursor += 1;
-    }
-
     for (const cell of cells) {
       const row = Math.floor(cell.id / columns);
       const column = cell.id % columns;
@@ -245,11 +241,20 @@
         if (cell.boss) {
           button.classList.add("revealed", "boss");
           button.textContent = cell.bossDefeated ? "討伐" : `龍(${bossLevel})`;
+        } else if (cell.item === "orb" && !cell.revealed) {
+          button.classList.add("revealed", "orb");
+          button.textContent = "青オーブ";
         } else if (cell.revealed) {
           button.classList.add("revealed");
           if (cell.trap) {
             button.classList.add("trap");
             button.textContent = `罠(${trapLevel})`;
+          } else if (cell.item === "trap-converter") {
+            button.classList.add("item");
+            button.textContent = cell.itemCollected ? "変換済" : "罠変換";
+          } else if (cell.item === "experience") {
+            button.classList.add("item");
+            button.textContent = cell.itemCollected ? "取得済" : "経(3)";
           } else if (cell.enemy) {
             button.classList.add("enemy");
             if (cell.enemy.defeated) button.classList.add("defeated");
@@ -290,8 +295,11 @@
     const position = `${columnName(column)}${row + 1}`;
     if (cell.flagged) return `${position}: マーク済み`;
     if (cell.boss) return `${position}: ドラゴン (${bossLevel})`;
+    if (cell.item === "orb" && !cell.revealed) return `${position}: 青オーブ`;
     if (!cell.revealed) return `${position}: 未探索`;
     if (cell.trap) return `${position}: 罠 (${trapLevel})`;
+    if (cell.item === "trap-converter") return `${position}: 罠変換${cell.itemCollected ? " 使用済" : ""}`;
+    if (cell.item === "experience") return `${position}: 経験値 3${cell.itemCollected ? " 取得済" : ""}`;
     if (cell.enemy) return `${position}: ${cell.enemy.name} (${cell.enemy.level})`;
     if (cell.item === "heart") return `${position}: ハート${cell.itemCollected ? " 使用済" : ""}`;
     if (cell.item === "orb") return `${position}: 青オーブ`;
@@ -356,9 +364,11 @@
     player.hp -= level;
     player.experience += level;
     cell.enemy.defeated = true;
+    if (level === 10) cell.item = "trap-converter";
     updatePlayer();
     statusElement.textContent = `${name} (${level}) を討伐。HPと経験値が更新されました。`;
     battleLogElement.textContent = `${name} (${level})。HP -${level}、経験値 +${level}。`;
+    if (level === 10) statusElement.textContent += " 罠変換を発見。再度選択すると使用します。";
     formulaBox.textContent = `敵を討伐。HP -${level}、経験値 +${level}`;
     if (player.hp === 0) {
       statusElement.textContent += " レベルアップまたはハートの取得が必要です。";
@@ -460,10 +470,30 @@
       updatePlayer();
       statusElement.textContent = "ハートを使用。HPが全回復しました。";
       battleLogElement.textContent = "ハート。HP全回復。";
+    } else if (cell.item === "trap-converter" && !cell.itemCollected) {
+      cell.itemCollected = true;
+      for (const target of cells) {
+        if (!target.trap) continue;
+        target.trap = false;
+        target.item = "experience";
+        target.revealed = true;
+        target.flagged = false;
+      }
+      flagsElement.textContent = String(trapCount - cells.filter((item) => item.flagged).length).padStart(2, "0");
+      statusElement.textContent = "罠を明らかにし、経験値アイテムに変換しました。";
+      battleLogElement.textContent = "罠変換。各アイテムの経験値 +3。";
+    } else if (cell.item === "experience" && !cell.itemCollected) {
+      cell.itemCollected = true;
+      player.experience += 3;
+      updatePlayer();
+      statusElement.textContent = "経験値アイテムを取得。経験値 +3。";
+      battleLogElement.textContent = "経験値アイテム。経験値 +3。";
     }
     if (!finished) {
       if (cell.boss) formulaBox.textContent = `ドラゴン (${bossLevel})`;
       else if (cell.trap) formulaBox.textContent = `罠 (${trapLevel})`;
+      else if (cell.item === "trap-converter") formulaBox.textContent = cell.itemCollected ? "罠変換 使用済" : "罠変換";
+      else if (cell.item === "experience") formulaBox.textContent = cell.itemCollected ? "経験値アイテム 取得済" : "経験値アイテム (+3)";
       else if (cell.enemy) formulaBox.textContent = `${cell.enemy.name} (${cell.enemy.level})`;
       else if (cell.item === "heart") formulaBox.textContent = cell.itemCollected ? "ハート 使用済" : "ハート";
       else if (cell.item === "orb") formulaBox.textContent = "青オーブ";
@@ -473,7 +503,7 @@
   }
 
   function toggleFlag(cell) {
-    if (finished || masked || cell.revealed || cell.boss) return;
+    if (finished || masked || cell.revealed || cell.boss || cell.item === "orb") return;
     if (!cell.flagged && cells.filter((item) => item.flagged).length >= trapCount) return;
     cell.flagged = !cell.flagged;
     const remaining = trapCount - cells.filter((item) => item.flagged).length;

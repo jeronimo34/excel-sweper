@@ -99,6 +99,7 @@ main { min-height: calc(100vh - 250px); }
 .board .boss { color: #8e2529; background: #fff0ee; }
 .board .heart { color: #b94149; background: #fff0f0; }
 .board .orb { color: #1769aa; background: #edf5fc; }
+.board .item { color: #705c18; background: #fff8df; font-size: 11px; }
 .board .number { color: #444; font-variant-numeric: tabular-nums; }
 .hint { margin: 7px 2px 0; color: #717171; font-size: 11px; }
 .guide-view h1, .guide-view h2 { margin: 5px 0 8px; color: #333; font-size: 16px; font-weight: 600; }
@@ -141,7 +142,7 @@ main { min-height: calc(100vh - 250px); }
   .board .corner, .board tbody th { width: 24px; min-width: 24px; font-size: 9px; }
   .board button { padding: 0; font-size: clamp(9px, 3vw, 13px); line-height: 1; overflow: hidden; }
   .board .enemy, .board .boss { font-size: clamp(7px, 2vw, 9px); line-height: 1; }
-  .board .heart, .board .orb, .board .trap { font-size: clamp(7px, 2vw, 9px); }
+  .board .heart, .board .orb, .board .trap, .board .item { font-size: clamp(7px, 2vw, 9px); }
   .guide-table th, .guide-table td { padding: 7px; }
   .guide-table th { width: 78px; }
   .sheet-tab { padding: 0 10px; font-size: 11px; }
