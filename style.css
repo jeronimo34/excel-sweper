@@ -105,6 +105,7 @@ main { min-height: calc(100vh - 250px); }
 .board .heart { color: #b94149; background: #fff0f0; }
 .board .orb { color: #1769aa; background: #edf5fc; }
 .board .item { color: #705c18; background: #fff8df; font-size: 11px; }
+.board .pending-experience { font-size: 9px; line-height: 1; white-space: normal; overflow-wrap: anywhere; }
 .board .number { color: #444; font-variant-numeric: tabular-nums; }
 .hint { margin: 7px 2px 0; color: #717171; font-size: 11px; }
 .guide-view h1, .guide-view h2 { margin: 5px 0 8px; color: #333; font-size: 16px; font-weight: 600; }
@@ -151,6 +152,7 @@ main { min-height: calc(100vh - 250px); }
   .board .enemy, .board .boss { font-size: clamp(7px, 2vw, 9px); line-height: 1; }
   .board .heart, .board .orb, .board .trap, .board .item { font-size: clamp(7px, 2vw, 9px); }
   .board .flagged { font-size: clamp(6px, 1.8vw, 9px); line-height: 1; }
+  .board .pending-experience { font-size: clamp(6px, 1.8vw, 9px); }
   .guide-table th, .guide-table td { padding: 7px; font-size: 11px; }
   .sheet-grid th:first-child { width: 28px; }
   .sheet-grid .field-name { width: 78px; }

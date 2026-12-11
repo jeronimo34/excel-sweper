@@ -279,12 +279,8 @@
             button.classList.add("trap");
             button.textContent = `田吾作(${trapLevel})`;
           } else if (cell.enemyReward && !cell.enemyReward.claimed) {
-            if (cell.clue) {
-              button.classList.add("number");
-              button.textContent = String(cell.clue);
-            } else {
-              button.classList.add("empty");
-            }
+            button.classList.add("item", "pending-experience");
+            button.textContent = `実績（${cell.enemyReward.level}）`;
           } else if (cell.item === "trap-converter" && !cell.itemCollected) {
             button.classList.add("item");
             button.textContent = "田吾作";
