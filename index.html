@@ -49,7 +49,7 @@
         <label for="level">難易度</label>
         <select id="level" aria-label="難易度">
           <option value="small">初級 (9×9)</option>
-          <option value="medium" selected>標準 (12×12)</option>
+          <option value="medium" selected>標準 (13×13)</option>
           <option value="large">上級 (15×15)</option>
         </select>
         <button id="new-game" type="button">探索を開始</button>
@@ -66,21 +66,24 @@
     <main>
       <section id="game-view" class="sheet-view">
         <div class="status-row" aria-live="polite">
-          <span id="status">出口にいるドラゴンの討伐が目標です。数字は周囲の罠の数を示します。</span>
+          <span id="status">中央のドラゴンを討伐してください。数値は周囲の攻撃力合計です。</span>
           <span class="counter"><span>経過</span><b id="timer">00:00</b></span>
           <span class="counter"><span>旗</span><b id="flags">00</b></span>
           <span class="counter"><span>記録</span><b id="best-time">--:--</b></span>
         </div>
         <div class="hero-row" aria-live="polite">
-          <span class="hero-name" id="hero-name">探索者 (1)</span>
-          <span>HP <b id="health">18/18</b></span>
-          <span>経験値 <b id="experience">0/3</b></span>
+          <button class="hero-name" id="hero-levelup" type="button" aria-label="ジョージ (0) を選択してレベルアップ">ジョージ (0)</button>
+          <span>HP <b id="health">5/5</b></span>
+          <span>経験値 <b id="experience">0/4</b></span>
           <span id="battle-log">戦闘記録: 未発生</span>
         </div>
         <div class="sheet-scroll">
           <table id="board" class="board" aria-label="ドラゴン探索盤"></table>
         </div>
-        <p class="hint">セルを選択して探索。右クリックまたは旗モードで旗を配置。最初のセルは安全です</p>
+        <p class="hint">数値は周囲の敵と罠の攻撃力合計です。Shiftキー、右クリック、または旗モードでマークします。</p>
+        <p class="hint">敵のレベル以上のHPで討伐可能。討伐時は同じ数のHPを消費し、経験値を獲得します。</p>
+        <p class="hint">必要経験値に達したらジョージを選択。必要値はレベルごとに1増加し、レベルアップ時に最大HPが1増えて全回復します。</p>
+        <p class="hint">ハートは体力を全回復します。青オーブは上下左右に各3マス、最大12マスを明らかにします。</p>
       </section>
 
       <section id="work-view" class="sheet-view work-view" hidden>
