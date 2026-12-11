@@ -426,9 +426,9 @@
     if (cell.trap) {
       revealTrap(cell);
     } else if (cell.enemy) {
-      defeatEnemy(cell);
+      if (!fromOrb) defeatEnemy(cell);
     } else if (cell.boss) {
-      revealBoss(cell);
+      if (!fromOrb) revealBoss(cell);
     } else if (cell.item === "heart") {
       statusElement.textContent = "補充を確認。再度選択すると稼働を全回復します。";
     } else if (cell.item === "orb") {
@@ -465,6 +465,7 @@
     setSelectedCell(cell);
     if (cell.boss) revealBoss(cell);
     else if (!cell.revealed) exposeCell(cell);
+    else if (cell.enemy && !cell.enemy.defeated) defeatEnemy(cell);
     else if (cell.item === "heart" && !cell.itemCollected) {
       player.hp = player.maxHp;
       cell.itemCollected = true;
