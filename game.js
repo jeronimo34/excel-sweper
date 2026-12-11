@@ -1,22 +1,23 @@
 (() => {
-  const presets = {
-    small: { size: 9, traps: 5, hearts: 4, orbs: 1, enemyScale: 0.5, extraLevel8: 9 },
-    medium: { size: 13, traps: 9, hearts: 9, orbs: 1, enemyScale: 1 },
-    large: { size: 15, traps: 14, hearts: 14, orbs: 2, enemyScale: 1.5 },
-  };
+  const columns = 13;
+  const rows = 10;
+  const trapCount = 9;
+  const heartCount = 9;
+  const orbCount = 1;
   const enemyTypes = [
-    { name: "スケルトン", level: 1, count: 16 },
-    { name: "コウモリ", level: 2, count: 10 },
-    { name: "剣士", level: 3, count: 10 },
-    { name: "リザード", level: 4, count: 8 },
-    { name: "スライム", level: 5, count: 6 },
-    { name: "大蛇", level: 6, count: 4 },
-    { name: "サラマンダー", level: 7, count: 3 },
+    { name: "スケルトン", level: 1, count: 7 },
+    { name: "コウモリ", level: 2, count: 5 },
+    { name: "剣士", level: 3, count: 6 },
+    { name: "リザード", level: 4, count: 4 },
+    { name: "スライム", level: 5, count: 5 },
+    { name: "大蛇", level: 6, count: 2 },
+    { name: "サラマンダー", level: 7, count: 2 },
     { name: "紫魔物", level: 8, count: 5 },
-    { name: "水竜", level: 5, count: 1 },
+    { name: "騎士", level: 9, count: 2 },
+    { name: "大剣士", level: 10, count: 1 },
     { name: "魔眼", level: 5, count: 3 },
     { name: "魔術師", level: 1, count: 1 },
-    { name: "ミミック", level: 10, count: 1 },
+    { name: "ミミック", level: 11, count: 1 },
   ];
   const bossLevel = 13;
   const trapLevel = 100;
@@ -34,7 +35,6 @@
   const bestElement = document.querySelector("#best-time");
   const nameBox = document.querySelector("#name-box");
   const formulaBox = document.querySelector("#formula-box");
-  const levelSelect = document.querySelector("#level");
   const gameView = document.querySelector("#game-view");
   const workView = document.querySelector("#work-view");
   const disguiseButton = document.querySelector("#disguise-button");
@@ -45,8 +45,6 @@
   const battleLogElement = document.querySelector("#battle-log");
   const flagModeButton = document.querySelector("#flag-mode");
 
-  let size;
-  let trapCount;
   let cells;
   let player;
   let started;
@@ -56,14 +54,14 @@
   let seconds = 0;
   let timerId;
 
-  const indexOf = (row, column) => row * size + column;
+  const indexOf = (row, column) => row * columns + column;
   const neighbors = (row, column) => {
     const result = [];
     for (let dy = -1; dy <= 1; dy += 1) {
       for (let dx = -1; dx <= 1; dx += 1) {
         const y = row + dy;
         const x = column + dx;
-        if ((dx || dy) && y >= 0 && y < size && x >= 0 && x < size) {
+        if ((dx || dy) && y >= 0 && y < rows && x >= 0 && x < columns) {
           result.push(cells[indexOf(y, x)]);
         }
       }
@@ -89,7 +87,7 @@
 
   function getBestTime() {
     try {
-      const value = localStorage.getItem(`dragon-sweeper-best-${levelSelect.value}`);
+      const value = localStorage.getItem("dragon-sweeper-best-13x10");
       const saved = Number(value);
       return value !== null && Number.isFinite(saved) && saved >= 0 ? saved : null;
     } catch (error) {
@@ -116,10 +114,7 @@
   }
 
   function makeBoard() {
-    const preset = presets[levelSelect.value];
-    size = preset.size;
-    trapCount = preset.traps;
-    cells = Array.from({ length: size * size }, (_, id) => ({
+    cells = Array.from({ length: rows * columns }, (_, id) => ({
       id,
       power: 0,
       clue: 0,
@@ -133,8 +128,7 @@
       itemCollected: false,
     }));
     player = { level: 1, hp: 5, maxHp: 5, experience: 0 };
-    const middle = Math.floor(size / 2);
-    const boss = cells[indexOf(middle, middle)];
+    const boss = cells[indexOf(Math.floor(rows / 2), Math.floor(columns / 2))];
     boss.boss = true;
     boss.power = bossLevel;
     started = false;
@@ -164,8 +158,8 @@
   }
 
   function placeContents(firstCell) {
-    const firstRow = Math.floor(firstCell.id / size);
-    const firstColumn = firstCell.id % size;
+    const firstRow = Math.floor(firstCell.id / columns);
+    const firstColumn = firstCell.id % columns;
     const safeStart = new Set([
       firstCell.id,
       ...neighbors(firstRow, firstColumn).map((cell) => cell.id),
@@ -174,36 +168,32 @@
       (cell) => !cell.boss && !safeStart.has(cell.id),
     ));
     let cursor = 0;
-    const preset = presets[levelSelect.value];
-
-    for (let i = 0; i < preset.traps; i += 1) {
+    for (let i = 0; i < trapCount; i += 1) {
       const cell = candidates[cursor];
       cell.trap = true;
       cell.power = trapLevel;
       cursor += 1;
     }
     for (const type of enemyTypes) {
-      const count = Math.round(type.count * preset.enemyScale)
-        + (type.name === "紫魔物" ? (preset.extraLevel8 ?? 0) : 0);
-      for (let i = 0; i < count; i += 1) {
+      for (let i = 0; i < type.count; i += 1) {
         const cell = candidates[cursor];
         cell.enemy = { name: type.name, level: type.level, defeated: false };
         cell.power = type.level;
         cursor += 1;
       }
     }
-    for (let i = 0; i < preset.hearts; i += 1) {
+    for (let i = 0; i < heartCount; i += 1) {
       candidates[cursor].item = "heart";
       cursor += 1;
     }
-    for (let i = 0; i < preset.orbs; i += 1) {
+    for (let i = 0; i < orbCount; i += 1) {
       candidates[cursor].item = "orb";
       cursor += 1;
     }
 
     for (const cell of cells) {
-      const row = Math.floor(cell.id / size);
-      const column = cell.id % size;
+      const row = Math.floor(cell.id / columns);
+      const column = cell.id % columns;
       cell.clue = neighbors(row, column).reduce((sum, neighbor) => sum + neighbor.power, 0);
     }
     started = true;
@@ -229,19 +219,19 @@
     const corner = document.createElement("th");
     corner.className = "corner";
     headerRow.append(corner);
-    for (let column = 0; column < size; column += 1) {
+    for (let column = 0; column < columns; column += 1) {
       const th = document.createElement("th");
       th.textContent = columnName(column);
       headerRow.append(th);
     }
     head.append(headerRow);
     const body = document.createElement("tbody");
-    for (let row = 0; row < size; row += 1) {
+    for (let row = 0; row < rows; row += 1) {
       const tr = document.createElement("tr");
       const rowHeader = document.createElement("th");
       rowHeader.textContent = String(row + 1);
       tr.append(rowHeader);
-      for (let column = 0; column < size; column += 1) {
+      for (let column = 0; column < columns; column += 1) {
         const cell = cells[indexOf(row, column)];
         const td = document.createElement("td");
         const button = document.createElement("button");
@@ -305,8 +295,8 @@
   }
 
   function setSelectedCell(cell) {
-    const row = Math.floor(cell.id / size);
-    const column = cell.id % size;
+    const row = Math.floor(cell.id / columns);
+    const column = cell.id % columns;
     nameBox.textContent = `${columnName(column)}${row + 1}`;
   }
 
@@ -331,7 +321,7 @@
     const best = getBestTime();
     if (best === null || seconds < best) {
       try {
-        localStorage.setItem(`dragon-sweeper-best-${levelSelect.value}`, String(seconds));
+        localStorage.setItem("dragon-sweeper-best-13x10", String(seconds));
       } catch (error) {
         console.warn("最短記録を保存できませんでした。", error);
       }
@@ -398,14 +388,14 @@
   }
 
   function revealCross(orbCell) {
-    const row = Math.floor(orbCell.id / size);
-    const column = orbCell.id % size;
+    const row = Math.floor(orbCell.id / columns);
+    const column = orbCell.id % columns;
     const directions = [[-1, 0], [1, 0], [0, -1], [0, 1]];
     for (const [dy, dx] of directions) {
       for (let distance = 1; distance <= 3; distance += 1) {
         const y = row + dy * distance;
         const x = column + dx * distance;
-        if (y < 0 || y >= size || x < 0 || x >= size || finished) continue;
+        if (y < 0 || y >= rows || x < 0 || x >= columns || finished) continue;
         exposeCell(cells[indexOf(y, x)], true);
       }
     }
@@ -440,8 +430,8 @@
     const queue = [origin];
     while (queue.length && !finished) {
       const current = queue.pop();
-      const row = Math.floor(current.id / size);
-      const column = current.id % size;
+      const row = Math.floor(current.id / columns);
+      const column = current.id % columns;
       for (const cell of neighbors(row, column)) {
         if (
           cell.revealed || cell.flagged || cell.trap || cell.enemy
@@ -506,7 +496,6 @@
   }
 
   document.querySelector("#new-game").addEventListener("click", makeBoard);
-  levelSelect.addEventListener("change", makeBoard);
   heroButton.addEventListener("click", levelUp);
   flagModeButton.addEventListener("click", toggleFlagMode);
   disguiseButton.addEventListener("click", toggleWorkView);
