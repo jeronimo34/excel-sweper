@@ -309,6 +309,9 @@
         button.type = "button";
         button.dataset.cell = String(cell.id);
         button.setAttribute("aria-label", cellLabel(cell, row, column));
+        let longPressTimer;
+        let longPressTriggered = false;
+        let pointerStart;
         if (cell.boss) {
           button.classList.add("revealed", "boss");
           button.textContent = cell.bossDefeated ? "完了" : `${bossName}(${bossLevel})`;
@@ -357,6 +360,11 @@
           button.title = `${markerLabel(cell.mark)} マーク`;
         }
         button.addEventListener("click", (event) => {
+          if (longPressTriggered) {
+            longPressTriggered = false;
+            event.preventDefault();
+            return;
+          }
           if (event.shiftKey) {
             closeMarkMenu();
             toggleFlag(cell, selectedMark);
@@ -365,6 +373,28 @@
             toggleFlag(cell, "clear");
           } else reveal(cell);
         });
+        button.addEventListener("pointerdown", (event) => {
+          if (event.pointerType !== "touch" || event.button !== 0) return;
+          longPressTriggered = false;
+          pointerStart = { x: event.clientX, y: event.clientY };
+          longPressTimer = window.setTimeout(() => {
+            longPressTriggered = true;
+            openMarkMenu(cell, button);
+          }, 500);
+        });
+        button.addEventListener("pointermove", (event) => {
+          if (!pointerStart || event.pointerType !== "touch") return;
+          if (Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y) > 10) {
+            window.clearTimeout(longPressTimer);
+            pointerStart = null;
+          }
+        });
+        const cancelLongPress = () => {
+          window.clearTimeout(longPressTimer);
+          pointerStart = null;
+        };
+        button.addEventListener("pointerup", cancelLongPress);
+        button.addEventListener("pointercancel", cancelLongPress);
         button.addEventListener("contextmenu", (event) => {
           event.preventDefault();
           openMarkMenu(cell, button);
