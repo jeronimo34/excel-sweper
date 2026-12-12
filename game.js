@@ -319,6 +319,9 @@
           if (cell.trap) {
             button.classList.add("trap");
             button.textContent = `田吾作(${trapLevel})`;
+          } else if (finished && cell.item === "heart") {
+            button.classList.add("heart");
+            button.textContent = "補充";
           } else if (cell.enemyReward && !cell.enemyReward.claimed) {
             button.classList.add("item", "pending-experience");
             button.textContent = `実績（${cell.enemyReward.level}）`;
@@ -404,6 +407,7 @@
     if (cell.item === "orb" && !cell.revealed) return `${position}: 照会`;
     if (!cell.revealed) return `${position}: 未確認`;
     if (cell.trap) return `${position}: 田吾作 (${trapLevel})`;
+    if (finished && cell.item === "heart") return `${position}: 補充`;
     if (cell.enemyReward && !cell.enemyReward.claimed) {
       return `${position}: 周囲の数値合計 ${cell.clue}。実績 ${cell.enemyReward.level} 未受領`;
     }
@@ -429,7 +433,10 @@
     statusElement.textContent = message;
     formulaBox.textContent = "処理終了";
     for (const cell of cells) {
-      if (cell.trap || cell.enemy || cell.boss) cell.revealed = true;
+      if (cell.trap || cell.enemy || cell.boss || cell.item === "heart") {
+        cell.revealed = true;
+      }
+      if (cell.item === "heart") cell.mark = null;
     }
   }
 
