@@ -554,6 +554,7 @@
     } else if (cell.item === "experience" && !cell.itemCollected) {
       cell.itemCollected = true;
       player.experience += 3;
+      cell.item = null;
       updatePlayer();
       statusElement.textContent = "賞与を受領。実績 +3。";
     }
