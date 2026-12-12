@@ -18,7 +18,7 @@
     { name: "木村", level: 1, count: 1 },
     { name: "清水", level: 11, count: 1 },
   ];
-  const bossName = "黒田";
+  const bossName = "龍崎";
   const bossLevel = 13;
   const trapLevel = 100;
   const earlyLevels = [
@@ -191,7 +191,7 @@
     selectedMark = "tagosaku";
     closeMarkMenu();
     updatePlayer();
-    statusElement.textContent = "中央の黒田 (13) の案件を処理してください。";
+    statusElement.textContent = "中央の龍崎 (13) の案件を処理してください。";
     nameBox.textContent = "A1";
     formulaBox.textContent = "セルを選択してください";
     renderBoard();
