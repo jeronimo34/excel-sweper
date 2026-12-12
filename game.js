@@ -2,7 +2,7 @@
   const columns = 10;
   const rows = 13;
   const trapCount = 11;
-  const heartCount = 5;
+  const heartCount = 6;
   const enemyTypes = [
     { name: "田中", level: 1, count: 7 },
     { name: "鈴木", level: 2, count: 5 },
