@@ -324,6 +324,9 @@
           if (event.shiftKey) {
             closeMarkMenu();
             toggleFlag(cell, selectedMark);
+          } else if (cell.mark && !cell.boss) {
+            closeMarkMenu();
+            toggleFlag(cell, "clear");
           } else reveal(cell);
         });
         button.addEventListener("contextmenu", (event) => {
