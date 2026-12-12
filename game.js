@@ -2,13 +2,13 @@
   const columns = 10;
   const rows = 13;
   const trapCount = 11;
-  const heartCount = 7;
+  const heartCount = 5;
   const enemyTypes = [
     { name: "田中", level: 1, count: 7 },
     { name: "鈴木", level: 2, count: 5 },
     { name: "高橋", level: 3, count: 6 },
     { name: "山本", level: 4, count: 4 },
-    { name: "渡辺", level: 5, count: 5 },
+    { name: "渡辺", level: 5, count: 7 },
     { name: "藤田", level: 5, count: 1 },
     { name: "中村", level: 6, count: 2 },
     { name: "小林", level: 7, count: 2 },
