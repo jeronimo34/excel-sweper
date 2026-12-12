@@ -295,7 +295,7 @@
             button.textContent = `実績（${cell.enemyReward.level}）`;
           } else if (cell.item === "trap-converter" && !cell.itemCollected) {
             button.classList.add("item");
-            button.textContent = "田吾作";
+            button.textContent = "一括処理";
           } else if (cell.item === "experience") {
             button.classList.add("item");
             button.textContent = cell.itemCollected ? "賞与済" : "賞与(3)";
@@ -372,7 +372,7 @@
     if (cell.enemyReward && !cell.enemyReward.claimed) {
       return `${position}: 周囲の数値合計 ${cell.clue}。実績 ${cell.enemyReward.level} 未受領`;
     }
-    if (cell.item === "trap-converter" && !cell.itemCollected) return `${position}: 田吾作`;
+    if (cell.item === "trap-converter" && !cell.itemCollected) return `${position}: 一括処理`;
     if (cell.item === "experience") return `${position}: 賞与 3${cell.itemCollected ? " 受領済" : ""}`;
     if (cell.enemy) return `${position}: ${cell.enemy.name} (${cell.enemy.level})`;
     if (cell.item === "heart") return `${position}: 補充${cell.itemCollected ? " 使用済" : ""}`;
@@ -431,24 +431,9 @@
     cell.enemyReward = { name, level, claimed: false };
     cell.power = 0;
     cell.revealed = true;
-    if (level === 10) {
-      const emptyCells = cells.filter(
-        (target) => target !== cell && !target.boss && !target.trap && !target.enemy
-          && !target.enemyReward && !target.item,
-      );
-      const availableDropCells = emptyCells.filter((target) => !target.mark);
-      const dropCell = shuffle(availableDropCells.filter((target) => !target.revealed))[0]
-        ?? shuffle(availableDropCells)[0]
-        ?? shuffle(emptyCells)[0];
-      if (!dropCell) throw new Error("田吾作の配置先がありません。");
-      dropCell.mark = null;
-      dropCell.item = "trap-converter";
-      dropCell.revealed = true;
-    }
     updateClues();
     updatePlayer();
     statusElement.textContent = `${name} (${level}) の案件を処理。稼働 -${level}。再度選択すると実績を受領します。`;
-    if (level === 10) statusElement.textContent += " 田吾作が出現しました。";
     formulaBox.textContent = `案件処理。稼働 -${level}。実績受領待ち`;
     if (player.hp === 0) {
       statusElement.textContent += " 更新または補充が必要です。";
@@ -556,8 +541,10 @@
     } else if (cell.enemyReward && !cell.enemyReward.claimed) {
       cell.enemyReward.claimed = true;
       player.experience += cell.enemyReward.level;
+      if (cell.enemyReward.level === 10) cell.item = "trap-converter";
       updatePlayer();
       statusElement.textContent = `${cell.enemyReward.name} (${cell.enemyReward.level}) の実績を受領。実績 +${cell.enemyReward.level}。`;
+      if (cell.enemyReward.level === 10) statusElement.textContent += " 同じマスに一括処理が出現しました。";
     } else if (cell.item === "trap-converter" && !cell.itemCollected) {
       cell.itemCollected = true;
       for (const target of cells) {
@@ -570,7 +557,7 @@
       }
       updateClues();
       cell.item = null;
-      statusElement.textContent = "田吾作を確認し、全て実績3の賞与に変換しました。";
+      statusElement.textContent = "一括処理を実施。田吾作を全て実績3の賞与に変換しました。";
     } else if (cell.item === "experience" && !cell.itemCollected) {
       cell.itemCollected = true;
       player.experience += 3;
@@ -582,7 +569,7 @@
       if (cell.boss) formulaBox.textContent = `${bossName} (${bossLevel})`;
       else if (cell.trap) formulaBox.textContent = `田吾作 (${trapLevel})`;
       else if (cell.enemyReward && !cell.enemyReward.claimed) formulaBox.textContent = `実績受領待ち (+${cell.enemyReward.level})`;
-      else if (cell.item === "trap-converter" && !cell.itemCollected) formulaBox.textContent = "田吾作";
+      else if (cell.item === "trap-converter" && !cell.itemCollected) formulaBox.textContent = "一括処理";
       else if (cell.item === "experience") formulaBox.textContent = cell.itemCollected ? "賞与 受領済" : "賞与 (+3)";
       else if (cell.enemy) formulaBox.textContent = `${cell.enemy.name} (${cell.enemy.level})`;
       else if (cell.item === "heart") formulaBox.textContent = cell.itemCollected ? "補充 使用済" : "補充";
