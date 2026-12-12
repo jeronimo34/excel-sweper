@@ -13,7 +13,7 @@
     { name: "中村", level: 6, count: 2 },
     { name: "小林", level: 7, count: 2 },
     { name: "加藤", level: 8, count: 5 },
-    { name: "吉田", level: 9, count: 1 },
+    { name: "吉田", level: 9, count: 2 },
     { name: "山田", level: 10, count: 1 },
     { name: "木村", level: 1, count: 1 },
     { name: "清水", level: 11, count: 1 },
@@ -465,6 +465,7 @@
     player.hp -= level;
     cell.enemy = null;
     cell.enemyReward = { name, level, claimed: false };
+    if (name === "吉田") cell.item = "heart";
     cell.power = 0;
     cell.revealed = true;
     updateClues();
@@ -474,6 +475,7 @@
       revealEnemiesByName("田中");
       statusElement.textContent += " 田中 (1) の位置を全て確認しました。";
     }
+    if (name === "吉田") statusElement.textContent += " 補充が出現しました。";
     formulaBox.textContent = `案件処理。稼働 -${level}。実績受領待ち`;
     if (player.hp === 0) {
       statusElement.textContent += " 更新または補充が必要です。";
@@ -580,13 +582,7 @@
     else if (!cell.revealed) exposeCell(cell);
     else if (cell.trap && !cell.trapTriggered) revealTrap(cell);
     else if (cell.enemy) defeatEnemy(cell);
-    else if (cell.item === "heart" && !cell.itemCollected) {
-      player.hp = player.maxHp;
-      cell.itemCollected = true;
-      cell.item = null;
-      updatePlayer();
-      statusElement.textContent = "補充を使用。稼働が全回復しました。";
-    } else if (cell.enemyReward && !cell.enemyReward.claimed) {
+    else if (cell.enemyReward && !cell.enemyReward.claimed) {
       cell.enemyReward.claimed = true;
       player.experience += cell.enemyReward.level;
       if (cell.enemyReward.level === 10) cell.item = "trap-converter";
@@ -595,6 +591,13 @@
       statusElement.textContent = `${cell.enemyReward.name} (${cell.enemyReward.level}) の実績を受領。実績 +${cell.enemyReward.level}。`;
       if (cell.enemyReward.level === 10) statusElement.textContent += " 同じマスに一括処理が出現しました。";
       if (cell.enemyReward.name === "木村") statusElement.textContent += " 同じマスに渡辺照会が出現しました。";
+      if (cell.enemyReward.name === "吉田") statusElement.textContent += " 同じマスに補充が出現しています。";
+    } else if (cell.item === "heart" && !cell.itemCollected) {
+      player.hp = player.maxHp;
+      cell.itemCollected = true;
+      cell.item = null;
+      updatePlayer();
+      statusElement.textContent = "補充を使用。稼働が全回復しました。";
     } else if (cell.item === "trap-converter" && !cell.itemCollected) {
       cell.itemCollected = true;
       for (const target of cells) {
