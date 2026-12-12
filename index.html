@@ -7,8 +7,8 @@
     <meta name="description" content="表計算画面の案件管理表。">
     <title>案件管理表.xlsx - Excel</title>
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="./style.css?v=10">
-    <script src="./game.js?v=10" defer></script>
+    <link rel="stylesheet" href="./style.css?v=11">
+    <script src="./game.js?v=11" defer></script>
   </head>
   <body>
     <header class="titlebar">
@@ -46,7 +46,6 @@
       </div>
       <div class="ribbon-group game-tools">
         <button id="new-game" type="button">新規作成</button>
-        <button id="flag-mode" type="button" aria-pressed="false">マーク: OFF</button>
       </div>
     </section>
 
@@ -71,10 +70,6 @@
           <div id="mark-menu-title" class="mark-menu-title"></div>
           <div id="mark-menu-options" class="mark-menu-options"></div>
         </div>
-        <p class="hint">数値は周囲の案件と田吾作の数値合計です。Shiftキー、右クリック、またはマークモードで印を付けます。</p>
-        <p class="hint">案件の数値以上の稼働で処理可能。処理時は同じ数の稼働を消費します。もう一度選択すると実績を受領します。</p>
-        <p class="hint">必要実績に達したら佐藤を選択。実績は持ち越され、更新時に稼働が全回復します。</p>
-        <p class="hint">補充は確認後に再度選択すると稼働を全回復します。照会は中心を含む13マスを確認します。</p>
       </section>
 
       <section id="guide-view" class="sheet-view guide-view" hidden>
@@ -85,11 +80,11 @@
               <tr><th scope="row">1</th><td class="field-name">目標</td><td>中央の黒田 (13) の案件を処理します。</td></tr>
               <tr><th scope="row">2</th><td class="field-name">数値</td><td>周囲8マスに残っている案件と田吾作の数値合計です。案件を処理すると、隣接マスの数値が更新されます。</td></tr>
               <tr><th scope="row">3</th><td class="field-name">案件処理</td><td>名前の後の数値以上の稼働があれば処理できます。処理時に同じ数の稼働を消費します。撃破後は実績（レベル）が表示され、もう一度選択すると実績を受領して周囲の数値に戻ります。不足すると終了します。</td></tr>
-              <tr><th scope="row">4</th><td class="field-name">昇級</td><td>必要実績に達したら佐藤を選択します。余剰実績は持ち越され、昇級時に稼働が全回復します。全ての敵と賞与を処理するとレベル15になり、レベル13の最大稼働は13です。</td></tr>
+              <tr><th scope="row">4</th><td class="field-name">昇級</td><td>必要実績に達したら佐藤を選択します。余剰実績は持ち越され、昇級時に稼働が全回復します。</td></tr>
               <tr><th scope="row">5</th><td class="field-name">補充</td><td>確認後、もう一度選択すると稼働が全回復します。</td></tr>
               <tr><th scope="row">6</th><td class="field-name">照会</td><td>開始時から表示されています。選択すると中心を含む3×3マスと、その上下左右各1マスの計13マスを確認します。範囲内のマークは解除され、案件と田吾作は再度選択すると処理します。</td></tr>
-              <tr><th scope="row">7</th><td class="field-name">田吾作</td><td>山田 (10) の処理後、別のマスに出現します。選択すると全ての田吾作が賞与に変わり、それぞれ選択すると実績3を獲得します。</td></tr>
-              <tr><th scope="row">8</th><td class="field-name">マーク</td><td>マークモードで未確認セルを選ぶと分類メニューが開きます。敵レベル・田吾作・確認済を選択でき、解除も同じメニューから行えます。Shiftキーや右クリックでは最後に選んだ分類を記入します。</td></tr>
+              <tr><th scope="row">7</th><td class="field-name">田吾作</td><td>山田 (10) の処理後、別のマスに出現します。そのマスを選択すると田吾作が全て賞与に変わります。賞与のマスを選択すると実績3を受領し、そのマスは周囲の数値に戻ります。</td></tr>
+              <tr><th scope="row">8</th><td class="field-name">マーク</td><td>未確認セルを右クリックすると分類メニューが開きます。敵レベル・田吾作・確認済を選択でき、解除も同じメニューから行えます。Shiftキーを押しながらクリックすると最後に選んだ分類を記入します。</td></tr>
             </tbody>
           </table>
 

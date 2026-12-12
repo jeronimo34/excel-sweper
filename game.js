@@ -40,7 +40,6 @@
   const heroButton = document.querySelector("#hero-levelup");
   const healthElement = document.querySelector("#health");
   const experienceElement = document.querySelector("#experience");
-  const flagModeButton = document.querySelector("#flag-mode");
   const markMenuElement = document.querySelector("#mark-menu");
   const markMenuTitleElement = document.querySelector("#mark-menu-title");
   const markMenuOptionsElement = document.querySelector("#mark-menu-options");
@@ -49,7 +48,6 @@
   let player;
   let started;
   let finished;
-  let flagMode = false;
   let selectedMark = "tagosaku";
   let markMenuCell = null;
 
@@ -190,9 +188,6 @@
     orbCandidates[Math.floor(Math.random() * orbCandidates.length)].item = "orb";
     started = false;
     finished = false;
-    flagMode = false;
-    flagModeButton.setAttribute("aria-pressed", "false");
-    flagModeButton.textContent = "マーク: OFF";
     selectedMark = "tagosaku";
     closeMarkMenu();
     updatePlayer();
@@ -329,14 +324,11 @@
           if (event.shiftKey) {
             closeMarkMenu();
             toggleFlag(cell, selectedMark);
-          } else if (flagMode) {
-            openMarkMenu(cell, button);
           } else reveal(cell);
         });
         button.addEventListener("contextmenu", (event) => {
           event.preventDefault();
-          closeMarkMenu();
-          toggleFlag(cell, selectedMark);
+          openMarkMenu(cell, button);
         });
         td.append(button);
         tr.append(td);
@@ -383,6 +375,10 @@
 
   function finishGame() {
     finished = true;
+    for (const cell of cells) {
+      cell.revealed = true;
+      cell.mark = null;
+    }
     statusElement.textContent = `${bossName} (${bossLevel}) の案件を処理。稼働 -${bossLevel}。作業が完了しました。`;
     formulaBox.textContent = "作業完了";
     updatePlayer();
@@ -584,14 +580,6 @@
     renderBoard();
   }
 
-  function toggleFlagMode() {
-    if (finished) return;
-    flagMode = !flagMode;
-    flagModeButton.setAttribute("aria-pressed", String(flagMode));
-    flagModeButton.textContent = `マーク: ${flagMode ? "ON" : "OFF"}`;
-    if (!flagMode) closeMarkMenu();
-  }
-
   function showView(view) {
     const showGame = view === "game";
     gameView.hidden = !showGame;
@@ -620,7 +608,6 @@
 
   document.querySelector("#new-game").addEventListener("click", makeBoard);
   heroButton.addEventListener("click", levelUp);
-  flagModeButton.addEventListener("click", toggleFlagMode);
   gameSheetButton.addEventListener("click", () => showView("game"));
   guideSheetButton.addEventListener("click", () => showView("guide"));
   createMarkMenu();
