@@ -336,6 +336,30 @@
       body.append(tr);
     }
     boardElement.replaceChildren(head, body);
+    updateEnemyCounts();
+  }
+
+  function updateEnemyCounts() {
+    const remaining = new Map();
+    if (started) {
+      for (const cell of cells) {
+        if (!cell.enemy) continue;
+        const level = cell.enemy.level;
+        remaining.set(level, (remaining.get(level) ?? 0) + 1);
+      }
+    } else {
+      for (const enemy of enemyTypes) {
+        remaining.set(enemy.level, (remaining.get(enemy.level) ?? 0) + enemy.count);
+      }
+    }
+
+    let total = 0;
+    for (const element of document.querySelectorAll("[data-enemy-level]")) {
+      const count = remaining.get(Number(element.dataset.enemyLevel)) ?? 0;
+      element.textContent = String(count);
+      total += count;
+    }
+    document.querySelector("#enemy-total").textContent = String(total);
   }
 
   function cellLabel(cell, row, column) {

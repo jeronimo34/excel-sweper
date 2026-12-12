@@ -7,8 +7,8 @@
     <meta name="description" content="表計算画面の案件管理表。">
     <title>案件管理表.xlsx - Excel</title>
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="./style.css?v=12">
-    <script src="./game.js?v=12" defer></script>
+    <link rel="stylesheet" href="./style.css?v=13">
+    <script src="./game.js?v=13" defer></script>
   </head>
   <body>
     <header class="titlebar">
@@ -88,23 +88,23 @@
             </tbody>
           </table>
 
-          <h2>案件の種類と数</h2>
+          <h2>案件の種類と残数</h2>
           <table class="guide-table sheet-grid enemy-table">
             <thead><tr><th class="sheet-corner"></th><th>A</th><th>B</th><th>C</th></tr></thead>
             <tbody>
-              <tr><th scope="row">1</th><td class="field-name">レベル</td><td class="field-name">種類</td><td class="field-name">数</td></tr>
-              <tr><th scope="row">2</th><td>(1)</td><td>田中 7、木村 1</td><td>8</td></tr>
-              <tr><th scope="row">3</th><td>(2)</td><td>鈴木</td><td>5</td></tr>
-              <tr><th scope="row">4</th><td>(3)</td><td>高橋</td><td>6</td></tr>
-              <tr><th scope="row">5</th><td>(4)</td><td>山本</td><td>4</td></tr>
-              <tr><th scope="row">6</th><td>(5)</td><td>渡辺 5、井上 3</td><td>8</td></tr>
-              <tr><th scope="row">7</th><td>(6)</td><td>中村</td><td>2</td></tr>
-              <tr><th scope="row">8</th><td>(7)</td><td>小林</td><td>2</td></tr>
-              <tr><th scope="row">9</th><td>(8)</td><td>加藤</td><td>4</td></tr>
-              <tr><th scope="row">10</th><td>(9)</td><td>吉田</td><td>1</td></tr>
-              <tr><th scope="row">11</th><td>(10)</td><td>山田</td><td>1</td></tr>
-              <tr><th scope="row">12</th><td>(11)</td><td>清水</td><td>1</td></tr>
-              <tr class="total-row"><th scope="row">13</th><td colspan="2">合計</td><td>42</td></tr>
+              <tr><th scope="row">1</th><td class="field-name">レベル</td><td class="field-name">種類</td><td class="field-name">残数</td></tr>
+              <tr><th scope="row">2</th><td>(1)</td><td>田中 7、木村 1</td><td data-enemy-level="1">8</td></tr>
+              <tr><th scope="row">3</th><td>(2)</td><td>鈴木</td><td data-enemy-level="2">5</td></tr>
+              <tr><th scope="row">4</th><td>(3)</td><td>高橋</td><td data-enemy-level="3">6</td></tr>
+              <tr><th scope="row">5</th><td>(4)</td><td>山本</td><td data-enemy-level="4">4</td></tr>
+              <tr><th scope="row">6</th><td>(5)</td><td>渡辺 5、井上 3</td><td data-enemy-level="5">8</td></tr>
+              <tr><th scope="row">7</th><td>(6)</td><td>中村</td><td data-enemy-level="6">2</td></tr>
+              <tr><th scope="row">8</th><td>(7)</td><td>小林</td><td data-enemy-level="7">2</td></tr>
+              <tr><th scope="row">9</th><td>(8)</td><td>加藤</td><td data-enemy-level="8">4</td></tr>
+              <tr><th scope="row">10</th><td>(9)</td><td>吉田</td><td data-enemy-level="9">1</td></tr>
+              <tr><th scope="row">11</th><td>(10)</td><td>山田</td><td data-enemy-level="10">1</td></tr>
+              <tr><th scope="row">12</th><td>(11)</td><td>清水</td><td data-enemy-level="11">1</td></tr>
+              <tr class="total-row"><th scope="row">13</th><td colspan="2">合計</td><td id="enemy-total">42</td></tr>
             </tbody>
           </table>
           <p class="hint">田吾作 (100) は9件、補充は9件、照会は1件です。</p>
