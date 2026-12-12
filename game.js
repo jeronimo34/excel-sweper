@@ -142,7 +142,8 @@
   }
 
   function maxHealth(level) {
-    if (level >= 13) return 13 + Math.floor((level - 13) / 2);
+    if (level >= 14) return 13 + Math.floor((level - 14) / 2);
+    if (level === 13) return 12;
     if (level >= 11) return level;
     return earlyLevels[level - 1]?.maxHp ?? 7 + Math.floor((level - 4) / 2);
   }
