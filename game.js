@@ -9,12 +9,12 @@
     { name: "高橋", level: 3, count: 6 },
     { name: "山本", level: 4, count: 4 },
     { name: "渡辺", level: 5, count: 5 },
+    { name: "藤田", level: 5, count: 1 },
     { name: "中村", level: 6, count: 2 },
     { name: "小林", level: 7, count: 2 },
-    { name: "加藤", level: 8, count: 4 },
+    { name: "加藤", level: 8, count: 5 },
     { name: "吉田", level: 9, count: 1 },
     { name: "山田", level: 10, count: 1 },
-    { name: "井上", level: 5, count: 3 },
     { name: "木村", level: 1, count: 1 },
     { name: "清水", level: 11, count: 1 },
   ];
@@ -212,8 +212,36 @@
       firstCell.id,
       ...neighbors(firstRow, firstColumn).map((cell) => cell.id),
     ]);
+    const kimuraType = enemyTypes.find((type) => type.name === "木村");
+    const katoType = enemyTypes.find((type) => type.name === "加藤");
+    if (!kimuraType || !katoType) throw new Error("木村または加藤の設定がありません。");
+
+    const kimuraCell = shuffle(cells.filter((cell) => {
+      const row = Math.floor(cell.id / columns);
+      const column = cell.id % columns;
+      const onOuterEdge = row === 0 || row === rows - 1 || column === 0 || column === columns - 1;
+      if (!onOuterEdge || cell.boss || cell.item === "orb" || safeStart.has(cell.id)) return false;
+      const surrounding = neighbors(row, column);
+      return surrounding.length === 5 && surrounding.every(
+        (neighbor) => !neighbor.boss && neighbor.item !== "orb" && !safeStart.has(neighbor.id),
+      );
+    }))[0];
+    if (!kimuraCell) throw new Error("木村の配置場所を確保できません。");
+
+    const kimuraRow = Math.floor(kimuraCell.id / columns);
+    const kimuraColumn = kimuraCell.id % columns;
+    const katoCells = neighbors(kimuraRow, kimuraColumn);
+    kimuraCell.enemy = { name: kimuraType.name, level: kimuraType.level, defeated: false };
+    kimuraCell.power = kimuraType.level;
+    for (const cell of katoCells) {
+      cell.enemy = { name: katoType.name, level: katoType.level, defeated: false };
+      cell.power = katoType.level;
+    }
+
+    const reserved = new Set([kimuraCell.id, ...katoCells.map((cell) => cell.id)]);
     const candidates = shuffle(cells.filter(
-      (cell) => !cell.boss && cell.item !== "orb" && !safeStart.has(cell.id),
+      (cell) => !cell.boss && cell.item !== "orb" && !safeStart.has(cell.id)
+        && !reserved.has(cell.id),
     ));
     let cursor = 0;
     for (let i = 0; i < trapCount; i += 1) {
@@ -223,6 +251,7 @@
       cursor += 1;
     }
     for (const type of enemyTypes) {
+      if (type.name === kimuraType.name || type.name === katoType.name) continue;
       for (let i = 0; i < type.count; i += 1) {
         const cell = candidates[cursor];
         cell.enemy = { name: type.name, level: type.level, defeated: false };
@@ -296,6 +325,9 @@
           } else if (cell.item === "trap-converter" && !cell.itemCollected) {
             button.classList.add("item");
             button.textContent = "一括処理";
+          } else if (cell.item === "watanabe-reveal" && !cell.itemCollected) {
+            button.classList.add("item");
+            button.textContent = "渡辺照会";
           } else if (cell.item === "experience") {
             button.classList.add("item");
             button.textContent = cell.itemCollected ? "賞与済" : "賞与(3)";
@@ -376,6 +408,7 @@
       return `${position}: 周囲の数値合計 ${cell.clue}。実績 ${cell.enemyReward.level} 未受領`;
     }
     if (cell.item === "trap-converter" && !cell.itemCollected) return `${position}: 一括処理`;
+    if (cell.item === "watanabe-reveal" && !cell.itemCollected) return `${position}: 渡辺照会`;
     if (cell.item === "experience") return `${position}: 賞与 3${cell.itemCollected ? " 受領済" : ""}`;
     if (cell.enemy) return `${position}: ${cell.enemy.name} (${cell.enemy.level})`;
     if (cell.item === "heart") return `${position}: 補充${cell.itemCollected ? " 使用済" : ""}`;
@@ -437,9 +470,21 @@
     updateClues();
     updatePlayer();
     statusElement.textContent = `${name} (${level}) の案件を処理。稼働 -${level}。再度選択すると実績を受領します。`;
+    if (name === "藤田") {
+      revealEnemiesByName("田中");
+      statusElement.textContent += " 田中 (1) の位置を全て確認しました。";
+    }
     formulaBox.textContent = `案件処理。稼働 -${level}。実績受領待ち`;
     if (player.hp === 0) {
       statusElement.textContent += " 更新または補充が必要です。";
+    }
+  }
+
+  function revealEnemiesByName(name) {
+    for (const cell of cells) {
+      if (cell.enemy?.name !== name) continue;
+      cell.mark = null;
+      cell.revealed = true;
     }
   }
 
@@ -545,9 +590,11 @@
       cell.enemyReward.claimed = true;
       player.experience += cell.enemyReward.level;
       if (cell.enemyReward.level === 10) cell.item = "trap-converter";
+      if (cell.enemyReward.name === "木村") cell.item = "watanabe-reveal";
       updatePlayer();
       statusElement.textContent = `${cell.enemyReward.name} (${cell.enemyReward.level}) の実績を受領。実績 +${cell.enemyReward.level}。`;
       if (cell.enemyReward.level === 10) statusElement.textContent += " 同じマスに一括処理が出現しました。";
+      if (cell.enemyReward.name === "木村") statusElement.textContent += " 同じマスに渡辺照会が出現しました。";
     } else if (cell.item === "trap-converter" && !cell.itemCollected) {
       cell.itemCollected = true;
       for (const target of cells) {
@@ -561,6 +608,11 @@
       updateClues();
       cell.item = null;
       statusElement.textContent = "一括処理を実施。田吾作を全て実績3の賞与に変換しました。";
+    } else if (cell.item === "watanabe-reveal" && !cell.itemCollected) {
+      cell.itemCollected = true;
+      revealEnemiesByName("渡辺");
+      cell.item = null;
+      statusElement.textContent = "渡辺照会を実施。渡辺 (5) の位置を全て確認しました。";
     } else if (cell.item === "experience" && !cell.itemCollected) {
       cell.itemCollected = true;
       player.experience += 3;
@@ -573,6 +625,7 @@
       else if (cell.trap) formulaBox.textContent = `田吾作 (${trapLevel})`;
       else if (cell.enemyReward && !cell.enemyReward.claimed) formulaBox.textContent = `実績受領待ち (+${cell.enemyReward.level})`;
       else if (cell.item === "trap-converter" && !cell.itemCollected) formulaBox.textContent = "一括処理";
+      else if (cell.item === "watanabe-reveal" && !cell.itemCollected) formulaBox.textContent = "渡辺照会";
       else if (cell.item === "experience") formulaBox.textContent = cell.itemCollected ? "賞与 受領済" : "賞与 (+3)";
       else if (cell.enemy) formulaBox.textContent = `${cell.enemy.name} (${cell.enemy.level})`;
       else if (cell.item === "heart") formulaBox.textContent = cell.itemCollected ? "補充 使用済" : "補充";

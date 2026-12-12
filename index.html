@@ -7,8 +7,8 @@
     <meta name="description" content="表計算画面の案件管理表。">
     <title>案件管理表.xlsx - Excel</title>
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="./style.css?v=15">
-    <script src="./game.js?v=15" defer></script>
+    <link rel="stylesheet" href="./style.css?v=16">
+    <script src="./game.js?v=16" defer></script>
   </head>
   <body>
     <header class="titlebar">
@@ -85,6 +85,8 @@
               <tr><th scope="row">6</th><td class="field-name">照会</td><td>開始時から表示されています。選択すると中心を含む3×3マスと、その上下左右各1マスの計13マスを確認します。範囲内のマークは解除され、案件と田吾作は再度選択すると処理します。</td></tr>
               <tr><th scope="row">7</th><td class="field-name">田吾作</td><td>山田 (10) の処理後、同じマスに実績（10）が表示されます。実績を受領すると同じマスに「一括処理」が出現します。選択すると田吾作が全て実績3の賞与に変わります。賞与を選択すると実績を受領し、そのマスは周囲の数値に戻ります。</td></tr>
               <tr><th scope="row">8</th><td class="field-name">マーク</td><td>未確認セルを右クリックすると分類メニューが開きます。敵レベル・田吾作・確認済を選択できます。マーク済セルを左クリックするとマークを解除します。Shiftキーを押しながらクリックすると最後に選んだ分類を記入します。</td></tr>
+              <tr><th scope="row">9</th><td class="field-name">木村・渡辺照会</td><td>木村は盤面の外枠に配置され、周囲5マスを加藤が固めています。撃破して実績を受領すると同じマスに「渡辺照会」が出現します。選択すると渡辺 (5) の位置が全て明らかになります。</td></tr>
+              <tr><th scope="row">10</th><td class="field-name">藤田</td><td>藤田 (5) を倒すと田中 (1) の位置が全て明らかになります。</td></tr>
             </tbody>
           </table>
 
@@ -97,14 +99,14 @@
               <tr><th scope="row">3</th><td>(2)</td><td>鈴木</td><td data-enemy-level="2">5</td></tr>
               <tr><th scope="row">4</th><td>(3)</td><td>高橋</td><td data-enemy-level="3">6</td></tr>
               <tr><th scope="row">5</th><td>(4)</td><td>山本</td><td data-enemy-level="4">4</td></tr>
-              <tr><th scope="row">6</th><td>(5)</td><td>渡辺 5、井上 3</td><td data-enemy-level="5">8</td></tr>
+              <tr><th scope="row">6</th><td>(5)</td><td>渡辺、藤田</td><td data-enemy-level="5">6</td></tr>
               <tr><th scope="row">7</th><td>(6)</td><td>中村</td><td data-enemy-level="6">2</td></tr>
               <tr><th scope="row">8</th><td>(7)</td><td>小林</td><td data-enemy-level="7">2</td></tr>
-              <tr><th scope="row">9</th><td>(8)</td><td>加藤</td><td data-enemy-level="8">4</td></tr>
+              <tr><th scope="row">9</th><td>(8)</td><td>加藤</td><td data-enemy-level="8">5</td></tr>
               <tr><th scope="row">10</th><td>(9)</td><td>吉田</td><td data-enemy-level="9">1</td></tr>
               <tr><th scope="row">11</th><td>(10)</td><td>山田</td><td data-enemy-level="10">1</td></tr>
               <tr><th scope="row">12</th><td>(11)</td><td>清水</td><td data-enemy-level="11">1</td></tr>
-              <tr class="total-row"><th scope="row">13</th><td colspan="2">合計</td><td id="enemy-total">42</td></tr>
+              <tr class="total-row"><th scope="row">13</th><td colspan="2">合計</td><td id="enemy-total">41</td></tr>
             </tbody>
           </table>
           <p class="hint">田吾作 (100) は9件、補充は9件、照会は1件です。</p>
